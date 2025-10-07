@@ -1,128 +1,59 @@
 #include <Arduino.h>
 
-// Définition des broches
-// Front Left Motor
+// Direction pins (no PWM)
 #define F_in1 19
 #define F_in2 21
-// Front Right Motor
 #define F_in3 22
 #define F_in4 23
-
-// Back Left Motor
 #define B_in1 18
 #define B_in2 17
-// Back Right Motor
 #define B_in3 16
 #define B_in4 4
 
-void execCommand(String cmdLine) {
-    cmdLine.trim();  // Supprime espaces ou \r\n
-    int sep = cmdLine.indexOf(':');
-  
-    String cmd = cmdLine;
-    int duration = 2; // durée par défaut au cas où
-  
-    if (sep > 0) {
-      cmd = cmdLine.substring(0, sep);
-      duration = cmdLine.substring(sep + 1).toInt();  // convertit la partie après ':' en entier
-    }
-  
-    if(cmd == "F") {
-      Serial.println("Commande: Avancer");
-      forward(duration);
-    } 
-    else if(cmd == "B") {
-      Serial.println("Commande: Reculer");
-      reverse(duration);
-    }
-    else if(cmd == "L") {
-      Serial.println("Commande: Gauche");
-      turn_left(duration);
-    }
-    else if(cmd == "S") {
-      Serial.println("Commande: Stop");
-      stop(duration);
-    }
-    else {
-      Serial.print("Commande inconnue : ");
-      Serial.println(cmdLine);
-    }
-  }
-  
-void forward(int sec) {
-  digitalWrite(F_in1, LOW);
-  digitalWrite(F_in2, HIGH);
-  digitalWrite(B_in1, LOW);
-  digitalWrite(B_in2, HIGH);
+const float WHEEL_BASE = 0.33; // meters (distance between wheels)
 
-  digitalWrite(F_in3, LOW);
-  digitalWrite(F_in4, HIGH);
-  digitalWrite(B_in3, LOW);
-  digitalWrite(B_in4, HIGH);
-  if(sec > 0) delay(sec * 1000);
+void stopAll() {
+  int pins[] = {F_in1, F_in2, F_in3, F_in4, B_in1, B_in2, B_in3, B_in4};
+  for (int pin : pins) digitalWrite(pin, LOW);
 }
 
-void reverse(int sec) {
-  digitalWrite(F_in1, HIGH);
-  digitalWrite(F_in2, LOW);
-  digitalWrite(B_in1, HIGH);
-  digitalWrite(B_in2, LOW);
+void setDirection(bool leftForward, bool rightForward) {
+  digitalWrite(F_in1, leftForward ? LOW : HIGH);
+  digitalWrite(F_in2, leftForward ? HIGH : LOW);
+  digitalWrite(B_in1, leftForward ? LOW : HIGH);
+  digitalWrite(B_in2, leftForward ? HIGH : LOW);
 
-  digitalWrite(F_in3, HIGH);
-  digitalWrite(F_in4, LOW);
-  digitalWrite(B_in3, HIGH);
-  digitalWrite(B_in4, LOW);
-  if(sec > 0) delay(sec * 1000);
+  digitalWrite(F_in3, rightForward ? LOW : HIGH);
+  digitalWrite(F_in4, rightForward ? HIGH : LOW);
+  digitalWrite(B_in3, rightForward ? LOW : HIGH);
+  digitalWrite(B_in4, rightForward ? HIGH : LOW);
 }
 
-void turn_left(int sec) {
-  digitalWrite(F_in1, LOW);
-  digitalWrite(F_in2, LOW);
-  digitalWrite(B_in1, HIGH);
-  digitalWrite(B_in2, LOW);
-
-  digitalWrite(F_in3, HIGH);
-  digitalWrite(F_in4, LOW);
-  digitalWrite(B_in3, HIGH);
-  digitalWrite(B_in4, LOW);
-  if(sec > 0) delay(sec * 1000);
-}
-
-void stop(int sec) {
-  digitalWrite(F_in1, LOW);
-  digitalWrite(F_in2, LOW);
-  digitalWrite(B_in1, LOW);
-  digitalWrite(B_in2, LOW);
-
-  digitalWrite(F_in4, LOW);
-  digitalWrite(F_in3, LOW);
-  digitalWrite(B_in4, LOW);
-  digitalWrite(B_in3, LOW);
-  if(sec > 0) delay(sec * 1000);
+void handleVelocity(float linear, float angular) {
+  float leftSpeed = linear - (angular * WHEEL_BASE / 2.0);
+  float rightSpeed = linear + (angular * WHEEL_BASE / 2.0);
+  setDirection(leftSpeed >= 0, rightSpeed >= 0);
+  Serial.printf("Dir | L: %s R: %s\n",
+                leftSpeed >= 0 ? "FWD" : "REV",
+                rightSpeed >= 0 ? "FWD" : "REV");
 }
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("GPIO setup");
-
-  // Configurer les broches en sortie
-  pinMode(F_in1, OUTPUT);
-  pinMode(F_in2, OUTPUT);
-  pinMode(F_in3, OUTPUT);
-  pinMode(F_in4, OUTPUT);
-  pinMode(B_in1, OUTPUT);
-  pinMode(B_in2, OUTPUT);
-  pinMode(B_in3, OUTPUT);
-  pinMode(B_in4, OUTPUT);
-
-  // Initialiser à LOW
-  stop(0);
+  int pins[] = {F_in1, F_in2, F_in3, F_in4, B_in1, B_in2, B_in3, B_in4};
+  for (int pin : pins) pinMode(pin, OUTPUT);
+  stopAll();
+  Serial.println("ESP32 ready (direction control only)");
 }
 
 void loop() {
-    if(Serial.available()) {
-      String cmd = Serial.readStringUntil('\n');
-      execCommand(cmd);
+  if (Serial.available()) {
+    String input = Serial.readStringUntil('\n');
+    input.trim();
+    if (input.startsWith("v")) {
+      float linear = 0.0, angular = 0.0;
+      sscanf(input.c_str(), "v %f %f", &linear, &angular);
+      handleVelocity(linear, angular);
     }
   }
-  
+}
