@@ -1,14 +1,19 @@
 #include <Arduino.h>
 
-// Direction pins (no PWM)
+// Direction pins for motor driver
+// Front Left: 19, 21
 #define F_in1 19
 #define F_in2 21
-#define F_in3 22
-#define F_in4 23
+// Back Left: 18, 17
 #define B_in1 18
 #define B_in2 17
+// Front Right: 22, 23
+#define F_in3 22
+#define F_in4 23
+// Back Right: 16, 4
 #define B_in3 16
 #define B_in4 4
+
 
 const float WHEEL_BASE = 0.33; // meters (distance between wheels)
 

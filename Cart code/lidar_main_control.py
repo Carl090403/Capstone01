@@ -35,11 +35,12 @@ for pwm in [frontL_pwm, frontR_pwm, backL_pwm, backR_pwm]:
     pwm.start(0)
 
 # --- Serial link to ESP32 ---
+# NEED TO CHECK THIS USB PORT
 ser = serial.Serial('/dev/ttyUSB0', 115200, timeout=1)
 sleep(1)
 ser.reset_input_buffer()
 
-MAX_SPEED = 0.3  # m/s (match your robot’s top speed)
+MAX_SPEED = 0.15  # m/s (robot top speed)
 MAX_PWM = 100
 
 def cmd_vel_callback(msg):
