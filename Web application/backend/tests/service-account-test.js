@@ -6,7 +6,7 @@ async function testServiceAccount() {
     console.log('🔍 Testing Service Account Configuration...\n');
     
     // Load and validate service account
-    const serviceAccount = require('./src/serviceAccountKey.json');
+    const serviceAccount = require('../src/serviceAccountKey.json');
     console.log('Service Account Details:');
     console.log(`  Project ID: ${serviceAccount.project_id}`);
     console.log(`  Client Email: ${serviceAccount.client_email}`);
@@ -59,7 +59,7 @@ async function testServiceAccount() {
       console.log('\nTrying alternative authentication method...');
       
       // Alternative: Use environment variable approach
-      process.env.GOOGLE_APPLICATION_CREDENTIALS = './src/serviceAccountKey.json';
+      process.env.GOOGLE_APPLICATION_CREDENTIALS = '../src/serviceAccountKey.json';
       
       const adminAlt = require('firebase-admin');
       if (adminAlt.apps.length <= 1) {

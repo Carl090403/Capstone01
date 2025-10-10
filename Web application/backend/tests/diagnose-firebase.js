@@ -7,7 +7,7 @@ async function diagnoseFirebase() {
     
     // Test 1: Check service account loading
     console.log('1. Loading service account...');
-    const serviceAccount = require('./src/serviceAccountKey.json');
+    const serviceAccount = require('../src/serviceAccountKey.json');
     console.log('✅ Service account loaded');
     console.log(`   Project ID: ${serviceAccount.project_id}`);
     console.log(`   Client Email: ${serviceAccount.client_email}\n`);

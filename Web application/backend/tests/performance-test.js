@@ -10,7 +10,7 @@ async function performanceTest() {
   const startInit = performance.now();
   
   const admin = require('firebase-admin');
-  const serviceAccount = require('./src/serviceAccountKey.json');
+  const serviceAccount = require('../src/serviceAccountKey.json');
   
   if (!admin.apps.length) {
     admin.initializeApp({

@@ -38,7 +38,7 @@ console.log('4. This ensures you have the latest key with proper permissions');
 
 // Test if we can at least validate the key format
 try {
-  const serviceAccount = require('./src/serviceAccountKey.json');
+  const serviceAccount = require('../src/serviceAccountKey.json');
   const keyDateInfo = Buffer.from(serviceAccount.private_key_id, 'hex');
   console.log('\n🔍 Service Account Key Analysis:');
   console.log(`   Key ID: ${serviceAccount.private_key_id}`);
