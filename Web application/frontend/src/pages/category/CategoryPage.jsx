@@ -1,7 +1,7 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 import { useState, useEffect } from 'react';
-import products from "../../data/products.json"
+import { productsApi } from "../../services/api"
 import ProductCards from '../shop/ProductCards';
 
 
@@ -9,13 +9,30 @@ import ProductCards from '../shop/ProductCards';
 const CategoryPage = () => {
     const { categoryName } = useParams();
     const [filteredProducts, setFilteredProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
   
     useEffect(() => {
-      const filtered = products.filter((product) =>  product.category === categoryName.toLowerCase()
+      const fetchProductsByCategory = async () => {
+        try {
+          setLoading(true);
+          setError(null);
+          
+          // Utiliser l'API Firestore pour récupérer les produits par catégorie
+          const products = await productsApi.getByCategory(categoryName.toLowerCase());
+          setFilteredProducts(products);
+        } catch (err) {
+          console.error('Error fetching products by category:', err);
+          setError('Erreur lors du chargement des produits. Veuillez réessayer.');
+        } finally {
+          setLoading(false);
+        }
+      };
 
-      );
-      setFilteredProducts(filtered);
-    }, [categoryName])
+      if (categoryName) {
+        fetchProductsByCategory();
+      }
+    }, [categoryName]);
   
     return (
     <>
@@ -25,8 +42,29 @@ const CategoryPage = () => {
         Browse a wide selection of categories, from everyday essentials to exciting new finds. Whatever you're looking for, we've got something for you!
         </p>
       </section>
+      
       <div className='section__container'>
-        <ProductCards products ={filteredProducts}/>
+        {loading && (
+          <div className="text-center py-8">
+            <p>Chargement des produits...</p>
+          </div>
+        )}
+        
+        {error && (
+          <div className="text-center py-8 text-red-500">
+            <p>{error}</p>
+          </div>
+        )}
+        
+        {!loading && !error && (
+          <ProductCards products={filteredProducts}/>
+        )}
+        
+        {!loading && !error && filteredProducts.length === 0 && (
+          <div className="text-center py-8">
+            <p>Aucun produit trouvé dans cette catégorie.</p>
+          </div>
+        )}
       </div>
       </>
     );
