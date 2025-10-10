@@ -55,7 +55,7 @@ const router =createBrowserRouter([
                 element: <OrderSuccess />
             },
             {
-                path: "/why-chasecart",
+                path: "/why_chasecart",
                 element: <WhyChaseCart />
             },
             {

@@ -37,7 +37,7 @@ const Login = () => {
       }));
 
       // 🚀 Redirection après login
-      navigate('/dashboard');
+      navigate('/');
     } catch (error) {
       console.error(error);
       setMessage(error.message || 'Please provide a valid email and password');
