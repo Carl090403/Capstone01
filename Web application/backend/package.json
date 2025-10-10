@@ -4,7 +4,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "start:dev": "nodemon index.js"
+    "start:dev": "nodemon index.js",
+    "test:testfirestore": "node testfirestore.js",
+    "test:performance": "node performance-test.js",
+    "test:all": "npm run test:testfirestore && node diagnose-firebase.js && node service-account-test.js && npm run test:performance"
   },
   "keywords": [],
   "author": "Team 4 Capstone Project",
