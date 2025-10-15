@@ -1,7 +1,15 @@
-export const getBaseUrl = () =>{
-    // Si on accède via nginx (port 80), utiliser le chemin relatif
-    // Sinon utiliser localhost:5000 pour le développement direct
-    return window.location.port === '80' || window.location.port === '' 
-        ? ""  // Chemin relatif, nginx fera le proxy
-        : "http://localhost:5000";
+export const getBaseUrl = () => {
+    // En production (HTTPS ou port 80/443), utiliser le chemin relatif
+    // En développement, utiliser localhost:5000
+    
+    const isDevelopment = import.meta.env.DEV;
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    
+    // Si on est en développement ET sur localhost, utiliser l'URL directe du backend
+    if (isDevelopment && isLocalhost) {
+        return "http://localhost:5000";
+    }
+    
+    // En production ou via nginx, utiliser le chemin relatif (nginx proxy)
+    return "";
 }

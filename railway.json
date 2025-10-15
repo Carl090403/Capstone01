@@ -1,0 +1,38 @@
+{
+  "name": "chasecart-poc",
+  "services": {
+    "backend": {
+      "source": "./Web application/backend",
+      "build": {
+        "buildCommand": "npm install",
+        "startCommand": "npm start"
+      },
+      "env": {
+        "PORT": 5000,
+        "NODE_ENV": "production",
+        "FIREBASE_PROJECT_ID": "$FIREBASE_PROJECT_ID"
+      },
+      "healthcheck": {
+        "path": "/health",
+        "timeout": 10
+      }
+    },
+    "frontend": {
+      "source": "./Web application/frontend", 
+      "build": {
+        "buildCommand": "npm install && npm run build",
+        "startCommand": "npm run preview -- --host 0.0.0.0 --port $PORT"
+      },
+      "env": {
+        "VITE_API_BASE_URL": "https://${{backend.RAILWAY_PUBLIC_DOMAIN}}",
+        "VITE_FIREBASE_API_KEY": "$VITE_FIREBASE_API_KEY",
+        "VITE_FIREBASE_AUTH_DOMAIN": "$VITE_FIREBASE_AUTH_DOMAIN",
+        "VITE_FIREBASE_PROJECT_ID": "$VITE_FIREBASE_PROJECT_ID",
+        "VITE_FIREBASE_STORAGE_BUCKET": "$VITE_FIREBASE_STORAGE_BUCKET",
+        "VITE_FIREBASE_MESSAGING_SENDER_ID": "$VITE_FIREBASE_MESSAGING_SENDER_ID",
+        "VITE_FIREBASE_APP_ID": "$VITE_FIREBASE_APP_ID",
+        "VITE_FIREBASE_MEASUREMENT_ID": "$VITE_FIREBASE_MEASUREMENT_ID"
+      }
+    }
+  }
+}
