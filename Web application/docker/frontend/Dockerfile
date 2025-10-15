@@ -1,19 +1,30 @@
 # Multi-stage build pour Frontend avec Assets optimisés
-FROM node:18-alpine AS builder
+FROM node:20-slim AS builder
 
 # Définir le répertoire de travail
 WORKDIR /app
 
+# Installer les dépendances système nécessaires
+RUN apt-get update && apt-get install -y \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
 # Copier les fichiers de configuration
 COPY frontend/package*.json ./
 
-# Installer les dépendances (y compris dev dependencies pour le build)
-RUN npm ci
+# Supprimer le package-lock.json pour éviter les conflits
+RUN rm -f package-lock.json
+
+# Nettoyer le cache npm et installer
+RUN npm cache clean --force
+RUN npm install --legacy-peer-deps
 
 # Copier tout le code source (y compris les assets)
 COPY frontend .
 
-# Build de l'application (Vite va optimiser et inclure les assets)
+# Build de l'application
 RUN npm run build
 
 # Stage de production avec Nginx
@@ -27,10 +38,6 @@ COPY --from=builder /app/src/assets /usr/share/nginx/html/assets
 
 # Copier la configuration Nginx
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
-
-# Créer un utilisateur non-root pour la sécurité
-RUN addgroup -g 1001 -S nginx && \
-    adduser -S nginx -u 1001
 
 # Exposer le port
 EXPOSE 80

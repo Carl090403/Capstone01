@@ -1,6 +1,10 @@
 // Script d'optimisation des assets pour Docker (version simplifiée)
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 class AssetOptimizer {
   
@@ -49,11 +53,11 @@ class AssetOptimizer {
 }
 
 // Exécuter la préparation des assets
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('Preparing assets for Docker build...');
   AssetOptimizer.copyAssets();
   AssetOptimizer.generateAssetList();
-  console.log('Asset preparation complete!');
+  console.log('Assets preparation completed!');
 }
 
-module.exports = AssetOptimizer;
+export default AssetOptimizer;

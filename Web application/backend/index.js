@@ -4,7 +4,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
-const PORT = 5182; // Port libre pour éviter les conflits
+const PORT = process.env.PORT || 5000; // Port configurable via environnement
 
 console.log('🔧 Configuration des variables d\'environnement...');
 console.log('✅ Variables d\'environnement chargées');
@@ -54,6 +54,15 @@ app.get('/health', (req, res) => {
       loaded: !!db,
       error: firebaseError
     }
+  });
+});
+
+// Route de health check pour Docker
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
   });
 });
 

@@ -1,5 +1,8 @@
 # Dockerfile pour Backend
-FROM node:18-alpine
+FROM node:20-alpine
+
+# Installer curl pour le healthcheck
+RUN apk add --no-cache curl
 
 # Créer le répertoire de l'application
 WORKDIR /app
@@ -7,8 +10,11 @@ WORKDIR /app
 # Copier les fichiers de configuration
 COPY backend/package*.json ./
 
+# Supprimer le package-lock.json pour éviter les conflits
+RUN rm -f package-lock.json
+
 # Installer les dépendances
-RUN npm ci --only=production
+RUN npm install --omit=dev --legacy-peer-deps --no-optional
 
 # Copier le code source
 COPY backend .
