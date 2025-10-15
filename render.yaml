@@ -1,39 +1,36 @@
+# Backend service avec Docker
 services:
   - type: web
     name: chasecart-backend
-    env: node
+    env: docker
+    dockerfilePath: ./Web application/docker/backend/Dockerfile
+    dockerContext: ./Web application
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 5000
       - key: FIREBASE_PROJECT_ID
-        sync: false
-    healthCheckPath: /health
-    
-  - type: web  
+        value: chasecart-2329d
+
+# Frontend service avec Docker
+  - type: web
     name: chasecart-frontend
-    env: node
+    env: docker
+    dockerfilePath: ./Web application/docker/frontend/Dockerfile
+    dockerContext: ./Web application
     plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm run preview -- --host 0.0.0.0 --port $PORT
     envVars:
-      - key: VITE_API_BASE_URL
-        value: https://chasecart-backend.onrender.com
       - key: VITE_FIREBASE_API_KEY
-        sync: false
+        value: AIzaSyD0zh_y0_4QJWQXWqPvOdGjHE3Ua31ixnA
       - key: VITE_FIREBASE_AUTH_DOMAIN
-        sync: false
+        value: chasecart-2329d.firebaseapp.com
       - key: VITE_FIREBASE_PROJECT_ID
-        sync: false
+        value: chasecart-2329d
       - key: VITE_FIREBASE_STORAGE_BUCKET
-        sync: false
+        value: chasecart-2329d.firebasestorage.app
       - key: VITE_FIREBASE_MESSAGING_SENDER_ID
-        sync: false
+        value: "895944263153"
       - key: VITE_FIREBASE_APP_ID
-        sync: false
+        value: "1:895944263153:web:03f83c344334b7b97db050"
       - key: VITE_FIREBASE_MEASUREMENT_ID
-        sync: false
+        value: G-1M6WPJMBKP
