@@ -44,12 +44,12 @@ const Checkout = () => {
   };
 
   const validate = (confirmedCount) => {
-    if (!form.fullName) { setError('Nom complet requis.'); return false; }
-    if (!form.cardName) { setError('Nom sur la carte requis.'); return false; }
-    if (!form.cardNumber) { setError('Numéro de carte requis.'); return false; }
-    if (!form.expiry) { setError("Date d'expiration (MM/AA) requise."); return false; }
-    if (!form.cvc) { setError('CVC requis.'); return false; }
-    if (confirmedCount === 0) { setError('Veuillez confirmer au moins un article pour le paiement.'); return false; }
+    if (!form.fullName) { setError('Full name required.'); return false; }
+    if (!form.cardName) { setError('Name on card required.'); return false; }
+    if (!form.cardNumber) { setError('Card number required.'); return false; }
+    if (!form.expiry) { setError("Expiration date (MM/YY) required."); return false; }
+    if (!form.cvc) { setError('CVC required.'); return false; }
+    if (confirmedCount === 0) { setError('Please confirm at least one item for payment.'); return false; }
     setError('');
     return true;
   };
@@ -86,7 +86,7 @@ const Checkout = () => {
   const removeUnconfirmedFromCart = () => {
     const unconfirmed = items.filter((p) => confirmedMap[p.id] === false);
     if (unconfirmed.length === 0) {
-      setError('Aucun article non confirmé à supprimer.');
+      setError('No unconfirmed items to remove.');
       return;
     }
     unconfirmed.forEach((it) => dispatch(removeFromCart({ id: it.id })));
@@ -101,15 +101,15 @@ const Checkout = () => {
       <div className="flex flex-col md:flex-row gap-4">
         {/* LEFT: Client + Payment */}
         <div className="md:w-2/3 bg-white shadow-sm ring-1 ring-gray-200 p-6 rounded-xl">
-          <h2 className="text-xl font-semibold mb-1">Informations client</h2>
-          <p className="text-sm text-gray-600 mb-4">Vos informations resteront confidentielles.</p>
+          <h2 className="text-xl font-semibold mb-1">Customer Information</h2>
+          <p className="text-sm text-gray-600 mb-4">Your information will remain confidential.</p>
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            {/* Identité */}
+            {/* Identity */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
-                  Nom complet <span className="text-red-500">*</span>
+                  Full name <span className="text-red-500">*</span>
                 </label>
                 <input
                   id="fullName"
@@ -124,7 +124,7 @@ const Checkout = () => {
 
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                  Email <span className="text-gray-400">(optionnel)</span>
+                  Email <span className="text-gray-400">(optional)</span>
                 </label>
                 <input
                   id="email"
@@ -132,29 +132,29 @@ const Checkout = () => {
                   type="email"
                   value={form.email}
                   onChange={handleChange}
-                  placeholder="exemple@domaine.com"
+  placeholder="example@domain.com"
                   className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-pink-600"
                   autoComplete="email"
                 />
               </div>
             </div>
 
-            {/* Paiement */}
+            {/* Payment */}
             <div className="pt-2">
-              <h3 className="text-lg font-medium">Paiement</h3>
-              <p className="text-xs text-gray-500 mb-3">Saisissez les informations de votre carte.</p>
+              <h3 className="text-lg font-medium">Payment</h3>
+              <p className="text-xs text-gray-500 mb-3">Enter your card information.</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="md:col-span-2">
                   <label htmlFor="cardName" className="block text-sm font-medium text-gray-700 mb-1">
-                    Nom sur la carte <span className="text-red-500">*</span>
+                    Name on card <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="cardName"
                     name="cardName"
                     value={form.cardName}
                     onChange={handleChange}
-                    placeholder="Comme indiqué sur la carte"
+                    placeholder="As shown on card"
                     className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-pink-600"
                     autoComplete="cc-name"
                   />
@@ -162,7 +162,7 @@ const Checkout = () => {
 
                 <div className="md:col-span-2">
                   <label htmlFor="cardNumber" className="block text-sm font-medium text-gray-700 mb-1">
-                    Numéro de carte <span className="text-red-500">*</span>
+                    Card number <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="cardNumber"
@@ -175,19 +175,19 @@ const Checkout = () => {
                     autoComplete="cc-number"
                     maxLength={19} // 16 digits + spaces
                   />
-                  <p className="mt-1 text-xs text-gray-500">N’entrez pas de tirets, les espaces sont ok.</p>
+                  <p className="mt-1 text-xs text-gray-500">No dashes, spaces are ok.</p>
                 </div>
 
                 <div>
                   <label htmlFor="expiry" className="block text-sm font-medium text-gray-700 mb-1">
-                    Expiration (MM/AA) <span className="text-red-500">*</span>
+                    Expiration (MM/YY) <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="expiry"
                     name="expiry"
                     value={form.expiry}
                     onChange={handleChange}
-                    placeholder="MM/AA"
+                    placeholder="MM/YY"
                     className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-pink-600"
                     inputMode="numeric"
                     autoComplete="cc-exp"
@@ -223,14 +223,14 @@ const Checkout = () => {
 
             <div className="flex items-center justify-between">
               <Link to="/shop" className="text-sm text-gray-600 hover:text-gray-800 hover:underline">
-                Continuer vos achats
+                Continue shopping
               </Link>
               <button
                 type="submit"
                 disabled={loading}
                 className="inline-flex items-center justify-center rounded-lg bg-pink-600 text-white px-4 py-2 font-medium hover:bg-pink-700 disabled:opacity-60"
               >
-                {loading ? 'Traitement…' : `Payer ${formatMoney(confirmedTotals.grand)}`}
+                {loading ? 'Processing…' : `Pay $${formatMoney(confirmedTotals.grand)}`}
               </button>
             </div>
           </form>
@@ -238,10 +238,10 @@ const Checkout = () => {
 
         {/* RIGHT: Order summary */}
         <div className="md:w-1/3 bg-white shadow p-6 rounded">
-          <h3 className="text-lg font-semibold mb-4">Résumé de la commande</h3>
+          <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
           <div className="space-y-3 max-h-64 overflow-auto">
             {items.length === 0 ? (
-              <div className="text-gray-600">Aucun article</div>
+              <div className="text-gray-600">No items</div>
             ) : (
               items.map((p, i) => (
                 <div key={p.id ?? i} className="flex items-center gap-3">
@@ -258,7 +258,7 @@ const Checkout = () => {
                         checked={confirmedMap[p.id] !== false}
                         onChange={() => toggleConfirm(p.id)}
                       />
-                      <span>{confirmedMap[p.id] === false ? 'Non confirmé' : 'Confirmé'}</span>
+                      <span>{confirmedMap[p.id] === false ? 'Not confirmed' : 'Confirmed'}</span>
                     </label>
                     <div className="text-sm font-medium">
                       ${formatMoney((p.price || 0) * (p.quantity || 1))}
@@ -271,7 +271,7 @@ const Checkout = () => {
 
           <div className="border-t mt-4 pt-4 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span>Sous-total (confirmés)</span>
+              <span>Subtotal (confirmed)</span>
               <span>${formatMoney(confirmedTotals.subtotal)}</span>
             </div>
             <div className="flex justify-between">
@@ -279,14 +279,14 @@ const Checkout = () => {
               <span>${formatMoney(confirmedTotals.tax)}</span>
             </div>
             <div className="flex justify-between font-semibold">
-              <span>Total à payer</span>
+              <span>Total to pay</span>
               <span>${formatMoney(confirmedTotals.grand)}</span>
             </div>
           </div>
 
           <div className="mt-4 flex gap-2">
             <button onClick={removeUnconfirmedFromCart} className="bg-pink-600 text-white px-3 py-2 rounded text-sm">
-              Supprimer les articles non confirmés
+              Remove unconfirmed items
             </button>
             <button
               onClick={() => {
@@ -297,7 +297,7 @@ const Checkout = () => {
               }}
               className="bg-gray-200 text-gray-800 px-3 py-2 rounded text-sm"
             >
-              {items.every((p) => confirmedMap[p.id] !== false) ? 'Tout décocher' : 'Tout cocher'}
+              {items.every((p) => confirmedMap[p.id] !== false) ? 'Uncheck all' : 'Check all'}
             </button>
           </div>
         </div>
