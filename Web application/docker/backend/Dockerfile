@@ -5,13 +5,13 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Copier les fichiers de configuration
-COPY ../backend/package*.json ./
+COPY backend/package*.json ./
 
 # Installer les dépendances
 RUN npm ci --only=production
 
 # Copier le code source
-COPY ../backend .
+COPY backend .
 
 # Créer un utilisateur non-root pour la sécurité
 RUN addgroup -g 1001 -S nodejs
