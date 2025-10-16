@@ -33,8 +33,10 @@ try {
   if (db) {
     const userRoutes = require('./src/users/user.route');
     const productRoutes = require('./src/products/product.route');
+    const scannerRoutes = require('./src/scanner/scanner.route');
     app.use('/api', userRoutes);
     app.use('/api', productRoutes);
+    app.use('/api/scanner', scannerRoutes);
     console.log('✅ Routes chargées avec succès');
   } else {
     console.log('⚠️ Routes non chargées (Firebase indisponible)');
