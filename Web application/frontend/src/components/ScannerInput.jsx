@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 const ScannerInput = ({ 
   onScanSuccess, 
   onScanError, 
-  placeholder = "Scanner invisible...",
+  placeholder = "Invisible scanner...",
   autoFocus = true,
   disabled = false 
 }) => {
@@ -79,7 +79,7 @@ const ScannerInput = ({
     setLastScanTime(Date.now());
 
     try {
-      console.log(`🔍 Code scanné: ${scanCode}`);
+      console.log(`🔍 Code scanned: ${scanCode}`);
       
       if (onScanSuccess) {
         await onScanSuccess(scanCode);

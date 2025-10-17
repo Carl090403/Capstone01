@@ -25,6 +25,7 @@ const Checkout = () => {
   const [error, setError] = useState('');
   const [scanLoading, setScanLoading] = useState(false);
   const [scanSuccess, setScanSuccess] = useState('');
+  const [scanError, setScanError] = useState('');
 
   // confirmation map: id -> boolean (true = confirmed)
   const [confirmedMap, setConfirmedMap] = useState({});
@@ -52,7 +53,7 @@ const Checkout = () => {
     if (!form.cardNumber) { setError('Card number required.'); return false; }
     if (!form.expiry) { setError("Expiration date (MM/YY) required."); return false; }
     if (!form.cvc) { setError('CVC required.'); return false; }
-    if (confirmedCount === 0) { setError('Veuillez confirmer au moins un article pour le paiement.'); return false; }
+    if (confirmedCount === 0) { setError('Please confirm at least one item for payment.'); return false; }
     setError('');
     return true;
   };
@@ -89,11 +90,11 @@ const Checkout = () => {
   // Nouvelle fonction pour gérer le scan
   const handleScanSuccess = async (scanCode) => {
     setScanLoading(true);
-    setError('');
+    setScanError('');
     setScanSuccess('');
 
     try {
-      console.log(`🔍 Scan du code: ${scanCode}`);
+      console.log(`🔍 Scanning code: ${scanCode}`);
       
       // Chercher le produit avec ce scanCode dans les items du panier
       const foundItem = items.find(item => {
@@ -107,7 +108,7 @@ const Checkout = () => {
       if (foundItem) {
         // Marquer comme confirmé
         setConfirmedMap(prev => ({ ...prev, [foundItem.id]: true }));
-        setScanSuccess(`"${foundItem.name}" confirmé !`);
+        setScanSuccess(`"${foundItem.name}" confirmed!`);
         
         // Effacer le message après 3 secondes
         setTimeout(() => setScanSuccess(''), 3000);
@@ -129,40 +130,40 @@ const Checkout = () => {
           
           if (cartItem) {
             setConfirmedMap(prev => ({ ...prev, [cartItem.id]: true }));
-            setScanSuccess(`"${result.product.name}" confirmé !`);
+            setScanSuccess(`"${result.product.name}" confirmed!`);
             setTimeout(() => setScanSuccess(''), 3000);
           } else {
-            setError(`Le produit "${result.product.name}" n'est pas dans votre panier`);
-            setTimeout(() => setError(''), 5000);
+            setScanError(`Le produit "${result.product.name}" n'est pas dans votre panier`);
+            setTimeout(() => setScanError(''), 5000);
           }
         } else {
-          setError(result.message || 'Code non reconnu');
-          setTimeout(() => setError(''), 5000);
+          setScanError(result.message || 'Code non reconnu');
+          setTimeout(() => setScanError(''), 5000);
         }
       }
       
     } catch (err) {
-      console.error('Erreur scan:', err);
-      setError('Erreur lors de la validation du code');
-      setTimeout(() => setError(''), 5000);
+      console.error('Scan error:', err);
+      setScanError('Error validating code');
+      setTimeout(() => setScanError(''), 5000);
     } finally {
       setScanLoading(false);
     }
   };
 
   const handleScanError = (error) => {
-    setError(`Erreur de scan: ${error}`);
-    setTimeout(() => setError(''), 5000);
+    setScanError(`Scan error: ${error}`);
+    setTimeout(() => setScanError(''), 5000);
   };
 
   const removeUnconfirmedFromCart = () => {
     const unconfirmed = items.filter((p) => confirmedMap[p.id] === false);
     if (unconfirmed.length === 0) {
-      setError('Aucun article non confirmé à supprimer.');
+      setScanError('No unconfirmed items to remove.');
+      setTimeout(() => setScanError(''), 3000);
       return;
     }
     unconfirmed.forEach((it) => dispatch(removeFromCart({ id: it.id })));
-    setError('');
   };
 
   const confirmedItems = items.filter((p) => confirmedMap[p.id] === true);
@@ -330,11 +331,11 @@ const Checkout = () => {
               </div>
             )}
             
-            {error && (
+            {scanError && (
               <div className="mt-2 p-3 bg-red-100 border border-red-300 text-red-700 text-sm rounded-lg">
                 <div className="flex items-center space-x-2">
                   <span>❌</span>
-                  <span>{error}</span>
+                  <span>{scanError}</span>
                 </div>
               </div>
             )}
@@ -363,7 +364,7 @@ const Checkout = () => {
                       <span className={`text-sm font-medium ${
                         confirmedMap[p.id] === true ? 'text-green-600' : 'text-red-600'
                       }`}>
-                        {confirmedMap[p.id] === true ? 'Confirmé' : 'Non confirmé'}
+                        {confirmedMap[p.id] === true ? 'Confirmed' : 'Not confirmed'}
                       </span>
                     </label>
                     <div className="text-sm font-medium">
@@ -394,7 +395,7 @@ const Checkout = () => {
             {/* Boutons d'action */}
             <div className="flex gap-2">
               <button onClick={removeUnconfirmedFromCart} className="bg-pink-600 text-white px-3 py-2 rounded text-sm">
-                Supprimer non confirmés
+                Remove unconfirmed
               </button>
               
               <button
@@ -406,7 +407,7 @@ const Checkout = () => {
                 }}
                 className="bg-gray-200 text-gray-800 px-3 py-2 rounded text-sm hover:bg-gray-300"
               >
-                {items.every((p) => confirmedMap[p.id] === true) ? 'Tout décocher' : 'Tout cocher'}
+                {items.every((p) => confirmedMap[p.id] === true) ? 'Uncheck all' : 'Check all'}
               </button>
             </div>
           </div>
