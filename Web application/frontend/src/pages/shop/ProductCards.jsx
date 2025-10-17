@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';  
 import { addToCart } from '../../redux/features/cart/cartSlice.js';
@@ -7,9 +7,18 @@ const formatMoney = (n) => Number(n || 0).toFixed(2);
 
 const ProductCards = ({ products = [] }) => {
   const dispatch = useDispatch();
+  const [addedToCartId, setAddedToCartId] = useState(null);
 
   const handleAddToCart = (product) => {
     dispatch(addToCart(product));
+    
+    // Afficher le message "Added to cart"
+    setAddedToCartId(product.id);
+    
+    // Masquer le message après 2 secondes
+    setTimeout(() => {
+      setAddedToCartId(null);
+    }, 2000);
   };
 
   return (
@@ -19,7 +28,7 @@ const ProductCards = ({ products = [] }) => {
           {/* Zone image: ratio fixe */}
           <Link to={`/shop/${product.id}`} className="block rounded-t-xl overflow-hidden">
             {/* Choisis un ratio: 4/3 (ou square: aspect-square) */}
-            <div className="aspect-[4/3] w-full bg-gray-100">
+            <div className="aspect-[4/3] w-full bg-gray-100 relative">
               <img
                 src={product.image}
                 alt={product.name}
@@ -27,6 +36,16 @@ const ProductCards = ({ products = [] }) => {
                 loading="lazy"
                 decoding="async"
               />
+              
+              {/* Message "Added to cart" overlay */}
+              {addedToCartId === product.id && (
+                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-t-xl">
+                  <div className="bg-white text-green-600 px-4 py-2 rounded-lg font-medium shadow-lg flex items-center gap-2">
+                    <i className="ri-check-line"></i>
+                    Added to cart!
+                  </div>
+                </div>
+              )}
             </div>
           </Link>
 

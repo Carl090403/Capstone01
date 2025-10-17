@@ -1,210 +1,128 @@
-# 🐳 Docker Configuration pour ChaseCart
+# ChaseCart Docker Scripts
 
-Ce répertoire contient toute la configuration Docker pour l'application ChaseCart.
+Scripts essentiels pour le déploiement de l'application ChaseCart.
 
 ## 📁 Structure
 
 ```
 docker/
-├── frontend/
-│   └── Dockerfile          # Image frontend avec assets intégrés
-├── backend/
-│   └── Dockerfile          # Image backend Node.js
-├── nginx/
-│   └── nginx.conf          # Configuration Nginx pour reverse proxy
-├── docker-compose.yml      # Orchestration complète
-├── build.sh/.bat          # Scripts de build
-├── deploy.sh/.bat         # Scripts de déploiement
-└── README.md              # Cette documentation
+├── backend/               # Configuration Docker backend
+├── frontend/              # Configuration Docker frontend  
+├── nginx/                 # Configuration Nginx
+├── docker-compose.yml     # Orchestration développement
+├── docker-compose.prod.yml # Orchestration production
+├── deploy.ps1             # Script de déploiement développement
+├── deploy-production.ps1  # Script de déploiement production
+├── test-production.ps1    # Test configuration production
+├── push.ps1              # Script pour pousser vers Docker Hub
+├── test-api.ps1          # Script de test de l'API
+├── .env.production       # Template variables production
+└── DEPLOYMENT_GUIDE.md   # Guide complet de déploiement
 ```
 
-## 🚀 Utilisation Rapide
+## 🚀 Scripts Disponibles
 
-### Déploiement Complet (Recommandé)
+### Développement
 
-```bash
-# Linux/Mac
-./deploy.sh
-
-# Windows
-deploy.bat
+#### `deploy.ps1` - Déploiement Développement
+Déploie l'application localement pour le développement :
+```powershell
+.\deploy.ps1
 ```
 
-### Build Manuel
-
-```bash
-# Linux/Mac
-./build.sh
-
-# Windows  
-build.bat
-
-# Ou avec docker-compose
-docker-compose build
+#### `test-api.ps1` - Tests de l'API
+Teste tous les endpoints et services :
+```powershell
+.\test-api.ps1
 ```
 
-### Démarrage des Services
+### Production
 
-```bash
-# Démarrer tous les services
-docker-compose up -d
-
-# Voir les logs
-docker-compose logs -f
-
-# Arrêter les services
-docker-compose down
+#### `deploy-production.ps1` - Déploiement Production
+Déploie l'application sur un serveur de production avec SSL :
+```powershell
+.\deploy-production.ps1 -Domain "votredomaine.com" -Email "votre@email.com"
 ```
 
-## 🌐 URLs d'Accès
-
-- **Frontend**: http://localhost:3000
-- **Backend**: http://localhost:5000  
-- **Reverse Proxy**: http://localhost:80
-
-## 📦 Services
-
-### Frontend
-- **Image**: Multi-stage build avec Node.js + Nginx
-- **Assets**: Intégrés dans l'image Docker
-- **Port**: 3000 → 80 (interne)
-- **Optimisations**: Compression, cache, headers de sécurité
-
-### Backend  
-- **Image**: Node.js Alpine
-- **Port**: 5000
-- **Sécurité**: Utilisateur non-root
-- **Environnement**: Production optimisé
-
-### Nginx (Reverse Proxy)
-- **Image**: Nginx Alpine
-- **Port**: 80
-- **Fonctions**: Load balancing, cache, compression
-
-## 🔧 Configuration
-
-### Variables d'Environnement
-
-```bash
-NODE_ENV=production
-FIREBASE_PROJECT_ID=chasecart-2329d
+#### `test-production.ps1` - Test Configuration Production
+Teste la configuration de production localement :
+```powershell
+.\test-production.ps1
 ```
 
-### Volumes
+### Docker Hub
 
-- Service account Firebase monté en lecture seule
-- Configuration Nginx partagée
-
-### Réseaux
-
-- Réseau isolé `app-network` pour communication inter-services
-
-## 📊 Monitoring
-
-### Vérifier le Statut
-
-```bash
-# Statut des containers
-docker-compose ps
-
-# Utilisation des ressources
-docker stats
-
-# Logs en temps réel
-docker-compose logs -f [service_name]
+#### `push.ps1` - Publication Docker Hub
+Pousse les images vers Docker Hub :
+```powershell
+.\push.ps1
 ```
 
-### Health Checks
+## 🌐 Déploiement sur Domaine Custom
 
-```bash
-# Frontend
-curl http://localhost:3000
+Pour déployer sur www.chasecart.com ou votre domaine :
 
-# Backend
-curl http://localhost:5000
+1. **Consultez le guide complet** : [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
 
-# Assets
-curl http://localhost:3000/assets/admin.png
+2. **Configuration rapide** :
+   ```powershell
+   # 1. Configurer les variables
+   cp .env.production .env
+   # Éditez .env avec vos valeurs Firebase
+   
+   # 2. Déployer
+   .\deploy-production.ps1 -Domain "votredomaine.com" -Email "votre@email.com"
+   ```
+
+## 🌐 URLs de l'Application
+
+### Développement
+- **Application principale** : http://localhost:80
+- **API** : http://localhost:80/api/products
+- **Health check** : http://localhost:80/health
+- **Frontend direct** : http://localhost:3000
+- **Backend direct** : http://localhost:5000
+
+### Production
+- **Application principale** : https://votredomaine.com
+- **API** : https://votredomaine.com/api/
+- **Health check** : https://votredomaine.com/health
+
+## 🛠️ Commandes Docker Utiles
+
+```powershell
+# Développement
+docker compose logs -f
+docker compose down
+docker compose restart [service]
+docker compose ps
+
+# Production  
+docker compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml restart [service]
+docker compose -f docker-compose.prod.yml ps
 ```
 
-## 🛠️ Développement
+## 🔐 Configuration SSL Automatique
 
-### Build d'un Service Spécifique
+Le déploiement production inclut :
+- Certificats SSL Let's Encrypt automatiques
+- Redirection HTTP → HTTPS
+- Renouvellement automatique des certificats
+- Configuration de sécurité moderne
 
-```bash
-# Frontend seulement
-docker-compose build frontend
+## 📊 Monitoring et Logs
 
-# Backend seulement  
-docker-compose build backend
-```
+```powershell
+# Voir les logs en temps réel
+docker compose -f docker-compose.prod.yml logs -f
 
-### Mode Debug
+# Logs spécifiques
+docker compose -f docker-compose.prod.yml logs nginx
+docker compose -f docker-compose.prod.yml logs backend
+docker compose -f docker-compose.prod.yml logs frontend
 
-```bash
-# Démarrer avec logs visibles
-docker-compose up
-
-# Accéder à un container
-docker exec -it <container_name> sh
-```
-
-## 🔒 Sécurité
-
-- ✅ Images Alpine (légères et sécurisées)
-- ✅ Utilisateurs non-root
-- ✅ Headers de sécurité configurés
-- ✅ Volumes en lecture seule pour les secrets
-- ✅ Réseau isolé
-
-## 🎯 Production
-
-### Recommandations
-
-1. **Secrets**: Utiliser Docker secrets ou variables d'environnement
-2. **SSL**: Configurer HTTPS avec certificats
-3. **Monitoring**: Ajouter des health checks
-4. **Backup**: Sauvegarder les volumes de données
-5. **Scaling**: Utiliser Docker Swarm ou Kubernetes
-
-### Exemple Production
-
-```yaml
-# docker-compose.prod.yml
-version: '3.8'
-services:
-  frontend:
-    deploy:
-      replicas: 2
-      resources:
-        limits:
-          memory: 512M
-        reservations:
-          memory: 256M
-```
-
-## 📝 Troubleshooting
-
-### Problèmes Courants
-
-**Port déjà utilisé**
-```bash
-# Voir les ports utilisés
-netstat -tulpn | grep :3000
-
-# Changer le port dans docker-compose.yml
-ports:
-  - "3001:80"
-```
-
-**Images non trouvées**
-```bash
-# Rebuild forcé
-docker-compose build --no-cache
-```
-
-**Problème de permissions**
-```bash
-# Réinitialiser les permissions Docker (Linux)
-sudo usermod -aG docker $USER
+# Statut des services
+docker compose -f docker-compose.prod.yml ps
 ```
