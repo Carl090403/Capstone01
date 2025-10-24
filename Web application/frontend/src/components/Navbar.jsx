@@ -41,9 +41,9 @@ const adminDropDownMenus = [
 //user dropdown menus
 const userDropDownMenus = [
   {label: 'Dashboard', path: '/dashboard'},
-  {label: 'Profile', path: '/dashboard/profile'},
-  {label: 'Paymemts', path: '/dashboard/payments'},
-  {label: 'Orders', path: '/dashboard/orders'},
+  {label: 'Profile', path: '/profile'},
+  {label: 'Payments', path: '/payments'},
+  {label: 'Orders', path: '/orders'},
 ]
 const dropdownMenus = user?.role === 'admin' ? [...adminDropDownMenus] : [...userDropDownMenus];
 

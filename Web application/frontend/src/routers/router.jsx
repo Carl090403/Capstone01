@@ -11,6 +11,10 @@ import Checkout from '../pages/shop/Checkout';
 import OrderSuccess from '../pages/shop/OrderSuccess';
 import CartNavigationPage from "../pages/cartNavigationProcessing/CartNavigationPage";
 import WhyChaseCart from "../pages/why_chasecart/WhyChaseCart"; 
+import Dashboard from "../pages/Dashboard";
+import Profile from "../pages/Profile";
+import Payments from "../pages/Payments";
+import Orders from "../pages/Orders";
 
 const router =createBrowserRouter([
 
@@ -61,7 +65,24 @@ const router =createBrowserRouter([
             {
                 path: "/cart-navigation",
                 element: <CartNavigationPage />
+            },
+            {
+                path: "/dashboard",
+                element: <Dashboard />
+            },
+            {
+                path: "/profile",
+                element: <Profile />
+            },
+            {
+                path: "/payments",
+                element: <Payments />
+            },
+            {
+                path: "/orders",
+                element: <Orders />
             }
+
         ]
     }
 ]);
