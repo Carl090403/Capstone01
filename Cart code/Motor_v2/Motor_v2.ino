@@ -55,9 +55,9 @@ void loop() {
   if (Serial.available()) {
     String input = Serial.readStringUntil('\n');
     input.trim();
-    if (input.startsWith("v")) {
+    if (input.startsWith("V")) {
       float linear = 0.0, angular = 0.0;
-      sscanf(input.c_str(), "v %f %f", &linear, &angular);
+      sscanf(input.c_str(), "V %f %f", &linear, &angular);
       handleVelocity(linear, angular);
     }
   }
