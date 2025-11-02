@@ -1,5 +1,5 @@
 const db = require('../firebase'); // Firestore
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 class UserModel {
     constructor() {

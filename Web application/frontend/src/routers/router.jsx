@@ -9,16 +9,12 @@ import Login from "../components/Login";
 import Register from "../components/Register"; 
 import Checkout from '../pages/shop/Checkout';
 import OrderSuccess from '../pages/shop/OrderSuccess';
-<<<<<<< HEAD
 import CartNavigationPage from "../pages/cartNavigationProcessing/CartNavigationPage";
 import WhyChaseCart from "../pages/why_chasecart/WhyChaseCart"; 
-=======
-import Dashboard from "../pages/Dashboard";
-import PrivateRoute from "../components/PrivateRoute";
-import Payment from "../pages/Payment";
-import Profile from "../pages/Profile";
-import Orders from "../pages/Orders";
->>>>>>> a05f0ba (Ajout des dernières modifications (Dashboard, Navbar, Auth, etc.))
+//import Dashboard from "../pages/Dashboard";
+//import Profile from "../pages/Profile";
+//import Payments from "../pages/Payments";
+//import Orders from "../pages/Orders";
 
 const router =createBrowserRouter([
 
@@ -55,14 +51,6 @@ const router =createBrowserRouter([
                 element: <Register/>, 
             },
             {
-                path: "/dashboard",
-                element: (
-          <PrivateRoute>
-            <Dashboard />
-          </PrivateRoute>
-        ),
-            },
-            {
                 path: "/checkout",
                 element: <Checkout />
             },
@@ -71,26 +59,14 @@ const router =createBrowserRouter([
                 element: <OrderSuccess />
             },
             {
-<<<<<<< HEAD
-                path: "/why-chasecart",
+                path: "/why_chasecart",
                 element: <WhyChaseCart />
             },
             {
                 path: "/cart-navigation",
                 element: <CartNavigationPage />
-=======
-                path: "/payment",
-                element: <Payment />    
             },
-            {
-                path: "/profile",
-                element: <Profile />    
-            },
-            {
-                path: "/orders",
-                element: <Orders /> 
->>>>>>> a05f0ba (Ajout des dernières modifications (Dashboard, Navbar, Auth, etc.))
-            }
+            
         ]
     }
 ]);
