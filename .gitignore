@@ -1,2 +1,11 @@
 Web application/backend/.env
 Web application/backend/src/serviceAccountKey.json
+
+# Docker environment files
+Web application/docker/.env
+Web application/docker/.env.local
+Web application/docker/.env.production
+
+# Docker volumes and data
+Web application/docker/volumes/
+Web application/docker/data/

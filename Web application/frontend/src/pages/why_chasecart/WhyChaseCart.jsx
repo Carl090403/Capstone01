@@ -81,12 +81,6 @@ export default function WhyChaseCart() {
               >
                 Start shopping <i className="ri-arrow-right-line" />
               </Link>
-              <Link
-                to="/cart-navigation"
-                className="inline-flex items-center gap-2 rounded-lg border border-pink-200 text-pink-700 px-5 py-3 font-medium hover:bg-pink-50 transition"
-              >
-                See cart in action
-              </Link>
             </div>
           </div>
         </div>

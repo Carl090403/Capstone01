@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useDispatch } from 'react-redux';
@@ -35,7 +35,7 @@ const Login = () => {
         role: 'user',
       }));
 
-      navigate('/Dashboard');
+      navigate('/');
     } catch (error) {
       console.error(error);
       alert("Invalid email or password");
@@ -67,81 +67,89 @@ const Login = () => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
+    setMessage('');
+
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      dispatch(setUser({
+        uid: user.uid,
+        email: user.email,
+        profileImage: user.photoURL || null,
+        role: 'user',
+      }));
+
+      navigate('/');
+    } catch (error) {
+      console.error(error);
+      setMessage('Google login failed: ' + (error.message || 'Try again'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-20">
-      <Helmet>
-        <title>Login - ChaseCart</title>
-        <meta name="description" content="Login to your ChaseCart account" />
-      </Helmet>
+    <section className="h-screen flex items-center justify-center">
+      <div className="max-w-sm border shadow bg-white mx-auto p-8 rounded-xl">
+        <h2 className="text-2xl font-semibold pt-5 text-center">Login</h2>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md"
-      >
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
-            <CardDescription>
-              Sign in to your account to continue shopping
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
+        <form onSubmit={handleLogin} className="space-y-5 max-w-sm mx-auto pt-8">
+          <input
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="w-full bg-gray-100 focus:outline-none px-5 py-3 rounded-md"
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="w-full bg-gray-100 focus:outline-none px-5 py-3 rounded-md"
+          />
+          {message && <p className="text-red-500">{message}</p>}
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full mt-5 bg-indigo-600 text-white hover:bg-indigo-500 font-medium py-3 rounded-md"
+          >
+            {isLoading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
 
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Signing in...' : 'Sign In'}
-              </Button>
-            </form>
+        {/* 🔹 Bouton Google avec logo */}
+        <div className="mt-6 flex flex-col items-center">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={isLoading}
+            className="flex items-center justify-center gap-2 bg-white border border-gray-300 px-4 py-2 rounded-md hover:bg-gray-100 transition w-full"
+          >
+            <img
+              src="https://developers.google.com/identity/images/g-logo.png"
+              alt="Google logo"
+              className="w-5 h-5"
+            />
+            <span>{isLoading ? 'Connecting...' : 'Sign in with Google'}</span>
+          </button>
+        </div>
 
-            <div className="mt-6 text-center">
-              <Button onClick={handleGoogleLogin} variant="outline" className="w-full" disabled={loading}>
-                <ChromeIcon className="mr-2 h-4 w-4" /> Google 
-              </Button>
-            </div>
-
-            <p className="mt-6 text-center text-sm">
-              Don't have an account?{' '}
-              <Link to="/register" className="text-indigo-600 hover:underline">
-                Sign up
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
-      </motion.div>
-    </div>
+        <p className="my-5 italic text-sm text-center">
+          Don’t have an account?{' '}
+          <Link to="/register" className="text-red-700 px-1 underline">
+            Register
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 };
 

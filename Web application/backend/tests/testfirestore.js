@@ -1,5 +1,5 @@
 // testFirestore.js
-const db = require('./src/firebase'); // adapte si firebase.js n'est pas dans src/
+const db = require('../src/firebase'); // adapte si firebase.js n'est pas dans src/
 
 async function testFirestore() {
   try {
