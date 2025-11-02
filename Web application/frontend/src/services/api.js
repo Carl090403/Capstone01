@@ -181,3 +181,32 @@ export default {
   health: healthApi,
   getProducts,
 };
+
+// ============================================================================
+// CART → ROBOT API
+// ============================================================================
+
+export const cartApi = {
+  // Send selected items to the robot Flask server
+  sendToRobot: async (items) => {
+    try {
+      const response = await fetch("http://<PI_IP_ADDRESS>:5000/go-to-cart", { // Raspberry Pi and your laptop must be connected to the same Wi-Fi or LAN router
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: "Network error" }));
+        throw new Error(error.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("Robot response:", data);
+      return data;
+    } catch (error) {
+      console.error("Error sending cart to robot:", error);
+      throw error;
+    }
+  },
+};
