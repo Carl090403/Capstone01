@@ -1,24 +1,11 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const db = require('./src/firebase'); // Import Firebase
+const userRoutes = require('./src/users/user.route');
+
 const app = express();
-require('dotenv').config();
-const port = process.env.PORT || 5000;
-console.log(process.env.DB_URL);
+app.use(express.json());
+app.use('/api', userRoutes);
 
-main()
-  .then(()=> console.log("mongodb is successfully connected"))
-  .catch(err => console.error(err));
-
-async function main() {
-    await mongoose.connect(process.env.DB_URL);
-  
-    app.get("/", (req, res) => {
-      res.send("Capstone Project site is running....!")
-    })
-}
-
-
-
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
+app.listen(3000, () => {
+  console.log('Serveur démarré sur le port 3000');
+});

@@ -1,8 +1,8 @@
 import RPi.GPIO as GPIO
 from time import sleep
+import serial
 
 GPIO.setwarnings(False)
-GPIO.cleanup()
 print("GPIO Clean up")
 
 
@@ -40,128 +40,133 @@ GPIO.setup(B_in3,GPIO.OUT)
 GPIO.setup(B_in4,GPIO.OUT)
 GPIO.setup(B_en_b,GPIO.OUT)
 
-# Initialize PWM with higher frequency (100Hz is default, try 500-1000Hz)
-pwm_freq = 1000  # Increased frequency for smoother control
-r = GPIO.PWM(F_en_a, pwm_freq)
-s = GPIO.PWM(F_en_b, pwm_freq)
-q = GPIO.PWM(B_en_a, pwm_freq)
-p = GPIO.PWM(B_en_b, pwm_freq)
-
-# Start PWM at maximum speed (100% duty cycle)
+r=GPIO.PWM(F_en_a,100)
+s=GPIO.PWM(F_en_b,100)
+q=GPIO.PWM(B_en_a,100)
+p=GPIO.PWM(B_en_b,100)
 r.start(100)
 s.start(100)
 p.start(100)
 q.start(100)
 
+GPIO.output(F_in1,GPIO.LOW)
+GPIO.output(F_in2,GPIO.LOW)
+GPIO.output(F_in4,GPIO.LOW)
+GPIO.output(F_in3,GPIO.LOW)
+GPIO.output(B_in1,GPIO.LOW)
+GPIO.output(B_in2,GPIO.LOW)
+GPIO.output(B_in4,GPIO.LOW)
+GPIO.output(B_in3,GPIO.LOW)
+
+# Wrap main content in a try block so we can  catch the user pressing CTRL-C and run the
+# GPIO cleanup function. This will also prevent the user seeing lots of unnecessary error messages.
+
 class Motor_test:
-    def __init__(self):
-        self.current_speed = 100  # Track current speed
-        
-    def setMotorModel(self, fl_speed, fr_speed, bl_speed, br_speed):
-        # Front Left Motor
-        if fl_speed > 0:
-            GPIO.output(F_in1, GPIO.LOW)
-            GPIO.output(F_in2, GPIO.HIGH)
-            r.ChangeDutyCycle(abs(fl_speed) if abs(fl_speed) <= 100 else 100)
-        elif fl_speed < 0:
-            GPIO.output(F_in1, GPIO.HIGH)
-            GPIO.output(F_in2, GPIO.LOW)
-            r.ChangeDutyCycle(abs(fl_speed) if abs(fl_speed) <= 100 else 100)
-        else:
-            GPIO.output(F_in1, GPIO.LOW)
-            GPIO.output(F_in2, GPIO.LOW)
-            r.ChangeDutyCycle(0)
+    def forward(self, sec):
+        GPIO.output(F_in1, GPIO.LOW)
+        GPIO.output(F_in2, GPIO.HIGH)
+        GPIO.output(B_in1, GPIO.LOW)
+        GPIO.output(B_in2, GPIO.HIGH)
 
-        # Front Right Motor
-        if fr_speed > 0:
-            GPIO.output(F_in3, GPIO.LOW)
-            GPIO.output(F_in4, GPIO.HIGH)
-            s.ChangeDutyCycle(abs(fr_speed) if abs(fr_speed) <= 100 else 100)
-        elif fr_speed < 0:
-            GPIO.output(F_in3, GPIO.HIGH)
-            GPIO.output(F_in4, GPIO.LOW)
-            s.ChangeDutyCycle(abs(fr_speed) if abs(fr_speed) <= 100 else 100)
-        else:
-            GPIO.output(F_in3, GPIO.LOW)
-            GPIO.output(F_in4, GPIO.LOW)
-            s.ChangeDutyCycle(0)
+        GPIO.output(F_in4, GPIO.HIGH)
+        GPIO.output(F_in3, GPIO.LOW)
+        GPIO.output(B_in4, GPIO.HIGH)
+        GPIO.output(B_in3, GPIO.LOW)
+        sleep(sec)  # Changed from time.sleep()
 
-        # Back Left Motor
-        if bl_speed > 0:
-            GPIO.output(B_in1, GPIO.LOW)
-            GPIO.output(B_in2, GPIO.HIGH)
-            q.ChangeDutyCycle(abs(bl_speed) if abs(bl_speed) <= 100 else 100)
-        elif bl_speed < 0:
-            GPIO.output(B_in1, GPIO.HIGH)
-            GPIO.output(B_in2, GPIO.LOW)
-            q.ChangeDutyCycle(abs(bl_speed) if abs(bl_speed) <= 100 else 100)
-        else:
-            GPIO.output(B_in1, GPIO.LOW)
-            GPIO.output(B_in2, GPIO.LOW)
-            q.ChangeDutyCycle(0)
+    def reverse(self, sec):
+        GPIO.output(F_in1, GPIO.HIGH)
+        GPIO.output(F_in2, GPIO.LOW)
+        GPIO.output(B_in1, GPIO.HIGH)
+        GPIO.output(B_in2, GPIO.LOW)
 
-        # Back Right Motor
-        if br_speed > 0:
-            GPIO.output(B_in3, GPIO.LOW)
-            GPIO.output(B_in4, GPIO.HIGH)
-            p.ChangeDutyCycle(abs(br_speed) if abs(br_speed) <= 100 else 100)
-        elif br_speed < 0:
-            GPIO.output(B_in3, GPIO.HIGH)
-            GPIO.output(B_in4, GPIO.LOW)
-            p.ChangeDutyCycle(abs(br_speed) if abs(br_speed) <= 100 else 100)
-        else:
-            GPIO.output(B_in3, GPIO.LOW)
-            GPIO.output(B_in4, GPIO.LOW)
-            p.ChangeDutyCycle(0)
+        GPIO.output(F_in4, GPIO.LOW)
+        GPIO.output(F_in3, GPIO.HIGH)
+        GPIO.output(B_in4, GPIO.LOW)
+        GPIO.output(B_in3, GPIO.HIGH)
+        sleep(sec)
+
+    def turn_left_inPlace(self, sec):
+        GPIO.output(F_in1, GPIO.HIGH)
+        GPIO.output(F_in2, GPIO.LOW)
+        GPIO.output(B_in1, GPIO.HIGH)
+        GPIO.output(B_in2, GPIO.LOW)
+
+        GPIO.output(F_in4, GPIO.HIGH)
+        GPIO.output(F_in3, GPIO.LOW)
+        GPIO.output(B_in4, GPIO.HIGH)
+        GPIO.output(B_in3, GPIO.LOW)
+        sleep(sec)
     
-    def forward(self, speed=100):
-        self.setMotorModel(speed, speed, speed, speed)
+    def turn_left(self, sec):
+        GPIO.output(F_in1, GPIO.LOW)
+        GPIO.output(F_in2, GPIO.LOW)
+        GPIO.output(B_in1, GPIO.HIGH)
+        GPIO.output(B_in2, GPIO.LOW)
 
-    def reverse(self, speed=100):
-        self.setMotorModel(-speed, -speed, -speed, -speed)
+        GPIO.output(F_in4, GPIO.HIGH)
+        GPIO.output(F_in3, GPIO.LOW)
+        GPIO.output(B_in4, GPIO.HIGH)
+        GPIO.output(B_in3, GPIO.LOW)
+        sleep(sec)
 
-    def turn_left(self, speed=100):
-        self.setMotorModel(-speed, speed, -speed, speed)
+    def turn_right_inPlace(self, sec):
+        GPIO.output(F_in1, GPIO.LOW)
+        GPIO.output(F_in2, GPIO.HIGH)
+        GPIO.output(B_in1, GPIO.LOW)
+        GPIO.output(B_in2, GPIO.HIGH)
 
-    def turn_right(self, speed=100):
-        self.setMotorModel(speed, -speed, speed, -speed)
+        GPIO.output(F_in4, GPIO.LOW)
+        GPIO.output(F_in3, GPIO.HIGH)
+        GPIO.output(B_in4, GPIO.LOW)
+        GPIO.output(B_in3, GPIO.HIGH)
+        sleep(sec)
 
-    def sharp_left(self, speed=100):
-        self.setMotorModel(-speed * 2, speed * 2, -speed * 2, speed * 2)
+    def turn_right(self, sec):
+        GPIO.output(F_in1, GPIO.LOW)
+        GPIO.output(F_in2, GPIO.HIGH)
+        GPIO.output(B_in1, GPIO.LOW)
+        GPIO.output(B_in2, GPIO.HIGH)
 
-    def sharp_right(self, speed=100):
-        self.setMotorModel(speed * 2, -speed * 2, speed * 2, -speed * 2)
+        GPIO.output(F_in4, GPIO.LOW)
+        GPIO.output(F_in3, GPIO.LOW)
+        GPIO.output(B_in4, GPIO.LOW)
+        GPIO.output(B_in3, GPIO.HIGH)
+        sleep(sec)
 
-    def stop(self):
-        self.setMotorModel(0, 0, 0, 0)
+    def stop(self, sec):
+        GPIO.output(F_in1, GPIO.LOW)
+        GPIO.output(F_in2, GPIO.LOW)
+        GPIO.output(B_in1, GPIO.LOW)
+        GPIO.output(B_in2, GPIO.LOW)
+
+        GPIO.output(F_in4, GPIO.LOW)
+        GPIO.output(F_in3, GPIO.LOW)
+        GPIO.output(B_in4, GPIO.LOW)
+        GPIO.output(B_in3, GPIO.LOW)
+        sleep(sec)
 
 if __name__ == '__main__':
-    motor = Motor_test()
-    try:
-        # Forward at moderate speed (60% power)
-        print("Moving forward (60% speed)")
-        motor.setMotorModel(60, 60, 60, 60)  # All wheels forward
-        sleep(2)
+    ser = serial.Serial('/dev/ttyUSB0', 115200, timeout=1)
+    sleep(2)  # Wait for ESP32 to initialize
 
-        # Sharp reverse (full speed)
-        print("Reversing fast (100% speed)")
-        motor.setMotorModel(-100, -100, -100, -100)  # All wheels backward
-        sleep(1.5)
-
-        # Pivot turn left (left wheels back, right wheels forward)
-        print("Pivot turning left")
-        motor.setMotorModel(-80, 80, -80, 80)  # Left wheels reverse, right wheels forward
-        sleep(1)
-
-        # Smooth right curve (left wheels faster forward)
-        print("Gentle right curve")
-        motor.setMotorModel(70, 30, 70, 30)  # Left wheels faster
-        sleep(2)
-
-        # Emergency stop
-        print("Full stop")
-        motor.stop()
-        
-    except KeyboardInterrupt:
-        GPIO.cleanup()
-        print("GPIO Clean up")
+    #motor = Motor_test()
+    ser.write(b"F\n")  # Send 'F' for Forward
+    sleep(1)
+    ser.write(b"S\n")  # Send 'S' to Stop
+    sleep(1)
+    # try:
+    #     print('forward')
+    #     motor.forward(5)
+    #     print('Back')
+    #     motor.reverse(3)
+    #     print("Turn left")
+    #     motor.turn_left(5)
+    #     print("Turn right")
+    #     motor.turn_right
+    #     print('Stop')
+    #     motor.stop(3)
+    # except KeyboardInterrupt:
+    #     # Reset GPIO settings
+    #     GPIO.cleanup()
+    #     print("GPIO Clean up")

@@ -34,24 +34,26 @@ def angle_to_duty_cycle(angle):
         # 0° → 2.5% ; 180° → 12.5%
         return 2.5 + (angle / 180.0) * 10.0
 
-
 if __name__ == '__main__':
     SERVO_PIN = 17  
     serv = ServoControl(SERVO_PIN)
 
     try:
+        #serv.set_position("center")
+        #print("Servo au centre")
+        #time.sleep(3)
         while True:
             serv.set_position("left")
             print("Servo à gauche")
-            time.sleep(1)
-
+            time.sleep(3)
+        
             serv.set_position("center")
             print("Servo au centre")
-            time.sleep(1)
+            time.sleep(3)
 
             serv.set_position("right")
             print("Servo à droite")
-            time.sleep(1)
+            time.sleep(3)
 
     except KeyboardInterrupt:
         serv.servo.stop()
