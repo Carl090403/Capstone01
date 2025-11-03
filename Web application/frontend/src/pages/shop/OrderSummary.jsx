@@ -12,12 +12,27 @@ const OrderSummary = ({ onClose }) => {
     Array.isArray(selectedItems) ? selectedItems.length :
     typeof selectedItems === 'number' ? selectedItems : 0
 
-    const handleSendToCart = () => {
-    onClose?.();           
-    window.scrollTo({ top: 0, behavior: "smooth" }); // 🔥 force le scroll en haut
-    navigate('/cart-navigation');  
-    };
+    const handleSendToCart = async () => {
+    try {
+      onClose?.()
+      window.scrollTo({ top: 0, behavior: "smooth" })
 
+      // Convert your selected items to a list of Firestore doc IDs
+      const itemIds = selectedItems.map((item) => String(item.id)) // e.g., ["1", "4", "7"]
+
+      // Call Raspberry Pi Flask server
+      await cartApi.sendToRobot(itemIds)
+
+      // Optionally clear cart if desired after sending
+      // dispatch(clearCart())
+
+      // Go to navigation progress page
+      navigate('/cart-navigation')
+    } catch (error) {
+      console.error('Failed to send cart to robot:', error)
+      alert('Error sending cart to robot. Please try again.')
+    }
+  }
 
   return (
     <div className='bg-primary-light mt-5 rounded text-base shadow-lg p-6'>
