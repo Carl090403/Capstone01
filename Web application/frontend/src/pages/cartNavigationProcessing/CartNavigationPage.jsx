@@ -7,15 +7,33 @@ import { db } from "../../firebase";
 
 const CartNavigationPage = () => {
   const navigate = useNavigate();
+  const [isMoving, setIsMoving] = useState(false); // track if cart is moving
+
+  // Listen to Firestore signal in real time
+  useEffect(() => {
+    const doneRef = doc(db, "signals", "done");
+
+    const unsubscribe = onSnapshot(doneRef, (snapshot) => {
+      const data = snapshot.data();
+      if (data && data.status === false) {
+        // Flask reset to false → ready for next item
+        setIsMoving(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // signal to Flask that user is done with current item
   const handleNextItem = async () => {
     try {
+      setIsMoving(true); // disable button right away
       await setDoc(doc(db, "signals", "done"), { status: true });
       alert("Next item signal sent to the robot ");
     } catch (error) {
       console.error("Error sending Next Item signal:", error);
       alert("Failed to send signal to robot. Check Firestore connection.");
+      setIsMoving(false); // re-enable button on error
     }
   };
 
@@ -48,9 +66,14 @@ const CartNavigationPage = () => {
       <div className="flex flex-col sm:flex-row gap-4 mb-10">
         <button
           onClick={handleNextItem}
-          className="bg-blue-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-600 transition duration-300"
+          disabled={isMoving} // disable when robot moving
+          className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
+            isMoving
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
         >
-          Next Item
+          {isMoving ? "Moving..." : "Next Item"}
         </button>
 
         <button
