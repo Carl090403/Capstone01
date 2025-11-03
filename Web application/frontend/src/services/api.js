@@ -190,7 +190,7 @@ export const cartApi = {
   // Send selected items to the robot Flask server
   sendToRobot: async (items) => {
     try {
-      const response = await fetch("http://<PI_IP_ADDRESS>:5000/go-to-cart", { // Raspberry Pi and your laptop must be connected to the same Wi-Fi or LAN router
+      const response = await fetch("http://127.0.0.1:8000/go-to-cart", { // Raspberry Pi and your laptop must be connected to the same Wi-Fi or LAN router
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
