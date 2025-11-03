@@ -2,9 +2,22 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import cartImg from "../../assets/cart.png"; 
 import Type from '../../components/Type';
+import { doc, setDoc } from "firebase/firestore";
+import { db } from "../../firebase"; 
 
 const CartNavigationPage = () => {
   const navigate = useNavigate();
+
+  // signal to Flask that user is done with current item
+  const handleNextItem = async () => {
+    try {
+      await setDoc(doc(db, "signals", "done"), { status: true });
+      alert("Next item signal sent to the robot ");
+    } catch (error) {
+      console.error("Error sending Next Item signal:", error);
+      alert("Failed to send signal to robot. Check Firestore connection.");
+    }
+  };
 
   const handleCheckout = () => {
     navigate("/checkout");
@@ -31,8 +44,15 @@ const CartNavigationPage = () => {
         />
       </div>
 
-      {/* Button at bottom */}
-      <div className="mb-10">
+      {/* Buttons at bottom */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-10">
+        <button
+          onClick={handleNextItem}
+          className="bg-blue-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-600 transition duration-300"
+        >
+          Next Item
+        </button>
+
         <button
           onClick={handleCheckout}
           className="bg-pink-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-600 transition duration-300"
