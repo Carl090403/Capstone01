@@ -4,7 +4,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 5000; // Port configurable via environnement
+const PORT = process.env.PORT || 8000; // Port configurable via environnement
 
 console.log('🔧 Configuration des variables d\'environnement...');
 console.log('✅ Variables d\'environnement chargées');

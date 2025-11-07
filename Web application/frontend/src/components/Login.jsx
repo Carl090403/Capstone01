@@ -45,29 +45,6 @@ const Login = () => {
   };
 
   const handleGoogleLogin = async () => {
-    setLoading(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      dispatch(setUser({
-        uid: user.uid,
-        email: user.email,
-        profileImage: user.photoURL || null,
-        role: 'user',
-      }));
-
-      navigate('/Dashboard');
-    } catch (error) {
-      console.error(error);
-      alert("Google login failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
     setIsLoading(true);
     setMessage('');
 

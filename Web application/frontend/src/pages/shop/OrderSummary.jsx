@@ -4,15 +4,48 @@ import { clearCart } from '../../redux/features/cart/cartSlice'
 import { useNavigate } from 'react-router-dom'
 
 const OrderSummary = ({ onClose }) => {
-  const { tax, taxRate, totalPrice, grandTotal, selectedItems } = useSelector((s) => s.cart)
+  const { tax, taxRate, totalPrice, grandTotal, products } = useSelector((s) => s.cart);
+
+
+// Ensure selectedItems is always an array
+  // Ensure products is always an array
+  const cartItems = Array.isArray(products) ? products : [];
+  const itemsCount = cartItems.length;
+
+
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const itemsCount =
-    Array.isArray(selectedItems) ? selectedItems.length :
-    typeof selectedItems === 'number' ? selectedItems : 0
 
-    const handleSendToCart = async () => {
+  const handleSendToCart = async () => {
+  try {
+    console.log("🧩 cartItems =", cartItems);
+
+    onClose?.();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const itemIds = cartItems.map((item) => String(item.id));
+
+    const response = await fetch("http://127.0.0.1:8000/go-to-cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: itemIds }),
+    });
+
+    if (!response.ok) throw new Error("Failed to send cart");
+    const data = await response.json();
+    console.log("✅ Cart sent successfully:", data);
+
+    navigate("/cart-navigation");
+  } catch (error) {
+    console.error("Failed to send cart to robot:", error);
+    alert("Error sending cart to robot. Please try again.");
+  }
+};
+
+
+
+    /* const handleSendToCart = async () => {
     try {
       onClose?.()
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -33,7 +66,7 @@ const OrderSummary = ({ onClose }) => {
       alert('Error sending cart to robot. Please try again.')
     }
   }
-
+ */
   return (
     <div className='bg-primary-light mt-5 rounded text-base shadow-lg p-6'>
       <h2 className='text-xl text-text-dark font-semibold mb-4'>Order Summary</h2>

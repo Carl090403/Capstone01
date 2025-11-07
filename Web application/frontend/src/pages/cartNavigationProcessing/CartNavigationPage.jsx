@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { onSnapshot } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import cartImg from "../../assets/cart.png"; 
 import Type from '../../components/Type';

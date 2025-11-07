@@ -1,4 +1,5 @@
 from flask import Flask, request
+from flask_cors import CORS
 from firebase_admin import credentials, firestore, initialize_app
 import time
 
@@ -8,6 +9,7 @@ initialize_app(cred)
 db = firestore.client()
 
 app = Flask(__name__)
+CORS(app)  # ✅ Enable CORS for all routes
 
 @app.route("/go-to-cart", methods=["POST"])
 def go_to_cart():
