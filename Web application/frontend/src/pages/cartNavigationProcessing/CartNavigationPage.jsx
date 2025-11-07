@@ -8,29 +8,53 @@ import { db } from "../../firebase";
 
 const CartNavigationPage = () => {
   const navigate = useNavigate();
-  const [isMoving, setIsMoving] = useState(false); // track if cart is moving
+  const [isMoving, setIsMoving] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false); 
+  const [signalStatus, setSignalStatus] = useState("");
+  const [currentProduct, setCurrentProduct] = useState("");
+  const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const [isLastItem, setIsLastItem] = useState(false);
+
 
   // Listen to Firestore signal in real time
-  useEffect(() => {
-    const doneRef = doc(db, "signals", "done");
+ useEffect(() => {
+  const doneRef = doc(db, "signals", "done");
 
-    const unsubscribe = onSnapshot(doneRef, (snapshot) => {
-      const data = snapshot.data();
-      if (data && data.status === false) {
-        // Flask reset to false → ready for next item
-        setIsMoving(false);
-      }
+  const unsubscribe = onSnapshot(doneRef, (snapshot) => {
+    const data = snapshot.data();
+    if (!data) return;
+
+    setSignalStatus(data.status);
+    setCurrentProduct(data.current_product || "");
+    setProgress({
+      current: data.current_index || 0,
+      total: data.total_items || 0,
     });
 
-    return () => unsubscribe();
-  }, []);
+    // Detect last item
+    if (data.current_index === data.total_items) {
+      setIsLastItem(true);
+    } else {
+      setIsLastItem(false);
+    }
+
+    if (data.status === "finished") {
+      setIsMoving(false);
+      setIsCompleted(true);
+    }
+  });
+
+  return () => unsubscribe();
+}, []);
 
   // signal to Flask that user is done with current item
   const handleNextItem = async () => {
     try {
       setIsMoving(true); // disable button right away
       await setDoc(doc(db, "signals", "done"), { status: true });
-      alert("Next item signal sent to the robot ");
+      console.log("Firestore updated to TRUE");
+
+      //alert("Next item signal sent to the robot ");
     } catch (error) {
       console.error("Error sending Next Item signal:", error);
       alert("Failed to send signal to robot. Check Firestore connection.");
@@ -49,9 +73,9 @@ const CartNavigationPage = () => {
         <h2 className="section__header capitalize text-3xl font-bold mb-4">
           Your cart is on the move 🛒
         </h2>
-        <p className="section__subheader text-lg text-gray-700 max-w-2xl mx-auto">
+        <div className="section__subheader text-lg text-gray-700 max-w-2xl mx-auto">
           <Type texts={["ChaseCart is collecting your items...", "Press the button when you're ready to checkout!"]} />
-        </p>
+        </div>
       </div>
 
       {/* Animated cart image in center */}
@@ -65,24 +89,27 @@ const CartNavigationPage = () => {
 
       {/* Buttons at bottom */}
       <div className="flex flex-col sm:flex-row gap-4 mb-10">
-        <button
-          onClick={handleNextItem}
-          disabled={isMoving} // disable when robot moving
-          className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
-            isMoving
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-500 text-white hover:bg-blue-600"
-          }`}
-        >
-          {isMoving ? "Moving..." : "Next Item"}
-        </button>
-
-        <button
-          onClick={handleCheckout}
-          className="bg-pink-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-600 transition duration-300"
-        >
-          I'm done → Checkout
-        </button>
+        {!isCompleted && !isLastItem && (
+          <button
+            onClick={handleNextItem}
+            disabled={isMoving} 
+            className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
+              isMoving
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-blue-500 text-white hover:bg-blue-600"
+            }`}
+          >
+            {isMoving ? "Moving..." : "Next Item"}
+          </button>
+        )}
+        {isLastItem && !isCompleted && (
+          <button
+            onClick={handleCheckout}
+            className="bg-pink-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-600 transition duration-300"
+          >
+            I'm done → Checkout
+            </button>
+        )}
       </div>
 
       {/* Keyframes for cart animation */}

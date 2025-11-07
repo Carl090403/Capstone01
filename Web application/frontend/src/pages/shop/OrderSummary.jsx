@@ -3,6 +3,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { clearCart } from '../../redux/features/cart/cartSlice'
 import { useNavigate } from 'react-router-dom'
 
+
+
 const OrderSummary = ({ onClose }) => {
   const { tax, taxRate, totalPrice, grandTotal, products } = useSelector((s) => s.cart);
 
@@ -10,7 +12,13 @@ const OrderSummary = ({ onClose }) => {
 // Ensure selectedItems is always an array
   // Ensure products is always an array
   const cartItems = Array.isArray(products) ? products : [];
-  const itemsCount = cartItems.length;
+
+  const totalQuantity = cartItems.reduce(
+    (acc, item) => acc + (item.quantity || 0),
+    0
+  );
+
+ 
 
 
   const dispatch = useDispatch()
@@ -19,8 +27,7 @@ const OrderSummary = ({ onClose }) => {
 
   const handleSendToCart = async () => {
   try {
-    console.log("🧩 cartItems =", cartItems);
-
+    console.log("cartItems =", cartItems);
     onClose?.();
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -32,11 +39,13 @@ const OrderSummary = ({ onClose }) => {
       body: JSON.stringify({ items: itemIds }),
     });
 
+    navigate("/cart-navigation");
+
     if (!response.ok) throw new Error("Failed to send cart");
     const data = await response.json();
-    console.log("✅ Cart sent successfully:", data);
+    console.log("Cart sent successfully:", data);
 
-    navigate("/cart-navigation");
+    
   } catch (error) {
     console.error("Failed to send cart to robot:", error);
     alert("Error sending cart to robot. Please try again.");
@@ -72,7 +81,7 @@ const OrderSummary = ({ onClose }) => {
       <h2 className='text-xl text-text-dark font-semibold mb-4'>Order Summary</h2>
 
       <p className='text-text-dark'>
-        Selected Items: <span className='font-medium'>{itemsCount}</span>
+        Selected Items: <span className='font-medium'>{totalQuantity}</span>
       </p>
       <p>
         Total Price: <span className='font-medium'>${Number(totalPrice || 0).toFixed(2)}</span>
@@ -95,7 +104,7 @@ const OrderSummary = ({ onClose }) => {
 
         <button
           className='bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 transition duration-300'
-          disabled={itemsCount === 0}
+          disabled={totalQuantity === 0}
           onClick={handleSendToCart}
         >
           Send to cart
