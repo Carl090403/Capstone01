@@ -134,7 +134,7 @@ def go_to_cart():
 
                 time.sleep(0.5)
 
-        rospy.loginfo("🎉 All products visited!")
+        rospy.loginfo("All products visited!")
         _finalize_signal()
         return {"message": "All movements completed"}, 200
 
