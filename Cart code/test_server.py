@@ -2,100 +2,75 @@ from flask import Flask, request
 from flask_cors import CORS
 from firebase_admin import credentials, firestore, initialize_app
 import time
-import threading
 
-# -------------------------------
-# Firebase + Flask initialization
-# -------------------------------
 cred = credentials.Certificate("/Users/manalbaya/Desktop/CEG4912/CAP/Cart code/service-account.json")
 initialize_app(cred)
 db = firestore.client()
 
 app = Flask(__name__)
-CORS(app)  # Enable CORS for all routes
+CORS(app)
 
+SIG = db.collection("signals").document("done")
 
-# -------------------------------
-# Background thread function
-# -------------------------------
-def process_cart_items(items):
-    """Simulate robot navigation in background."""
-    print("🚀 Starting background navigation thread...")
-    db.collection("signals").document("done").set({"status": False, "current_product": None})
+def _set(doc):
+    SIG.set(doc)
 
-    for index, item in enumerate(items, start=1):
-        print(f"Simulating movement to product {item} ({index}/{len(items)})")
-        db.collection("signals").document("done").set({
-            "status": False,
-            "current_product": item,
-            "current_index": index,
-        "total_items": len(items)
-        })
-        time.sleep(1)
+def _finalize_signal():
+    # Briefly mark finished for UI if you still want that visual cue
+    _set({"status": "finished", "phase": "idle"})
+    time.sleep(1.0)
+    _set({"status": False, "phase": "idle"})
 
-        # Wait for Firestore signal TRUE from user/robot
-        while True:
-            doc = db.collection("signals").document("done").get()
-            signal = doc.to_dict().get("status", False)
-            print(f"  Current Firestore signal: {signal}")
-
-            if signal is True:
-                break
-            elif signal == "finished":
-                print("  🏁 Finished signal detected — exiting early.")
-                db.collection("signals").document("done").set({
-                    "status": "finished",
-                    "current_product": None
-                })
-                return
-
-            time.sleep(0.5)
-
-        print("  ✅ Goal reached. Resetting signal to False.")
-        db.collection("signals").document("done").set({"status": False})
-        time.sleep(0.3)
-
-    print("🎯 All items completed.")
-    db.collection("signals").document("done").set({
-        "status": "finished",
-        "current_product": None
-    })
-    print("✅ Final status set to 'finished' for React UI.")
-    time.sleep(1)
-    db.collection("signals").document("done").set({
-        "status": False,
-        "current_product": None
-    })
-    print("♻️ Reset Firestore signal to False — ready for next run.")
-
-
-# -------------------------------
-# Flask routes
-# -------------------------------
 @app.route("/go-to-cart", methods=["POST"])
 def go_to_cart():
     data = request.get_json()
     items = data.get("items", [])
-    print(f"🛒 Received cart: {items}")
+    total = len(items)
+    print(f"🛒 Received cart: {items} ({total} items)")
 
-    if not items:
-        return {"error": "No items received"}, 400
+    # Start fresh
+    _set({"status": False, "phase": "moving", "current_index": 0, "total_items": total})
 
-    # Start the background navigation thread
-    thread = threading.Thread(target=process_cart_items, args=(items,))
-    thread.start()
+    for i, item in enumerate(items, start=1):
+        print(f"\n➡️ Simulating movement to product {item} ({i}/{total})")
+        # (Here you’d actually send the goal to the robot.)
+        time.sleep(1)  # simulate travel
 
-    # Respond immediately to frontend (non-blocking)
-    return {"message": "Navigation started", "items": items}, 200
+        # ARRIVED at item i
+        _set({
+            "status": False,
+            "phase": "arrived",
+            "current_index": i,     # we have arrived at i-th item
+            "total_items": total
+        })
+        print("  ✅ Arrived. Waiting for NEXT or FINISHED…")
 
+        # Wait for UI decision
+        while True:
+            signal = SIG.get().to_dict().get("status", False)
+            print(f"  🔁 Firestore signal: {signal}")
+
+            if signal is True:
+                # user pressed NEXT → reset and continue
+                print("  ▶️ NEXT received → continue to next item")
+                _set({"status": False, "phase": "moving",
+                      "current_index": i, "total_items": total})
+                break
+
+            elif signal == "finished":
+                print("  🏁 FINISHED received → complete")
+                _finalize_signal()
+                return {"message": "All movements completed"}, 200
+
+            time.sleep(0.4)
+
+    print("\n🎉 All items completed.")
+    _finalize_signal()
+    return {"message": "All movements completed"}, 200
 
 @app.route("/", methods=["GET"])
 def index():
     return {"status": "Local Flask Simulation running"}, 200
 
-
-# -------------------------------
-# Run server
-# -------------------------------
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000)

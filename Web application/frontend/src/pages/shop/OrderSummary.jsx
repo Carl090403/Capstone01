@@ -18,8 +18,6 @@ const OrderSummary = ({ onClose }) => {
     0
   );
 
- 
-
 
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -33,13 +31,13 @@ const OrderSummary = ({ onClose }) => {
 
     const itemIds = cartItems.map((item) => String(item.id));
 
+    navigate("/cart-navigation");
+
     const response = await fetch("http://127.0.0.1:8000/go-to-cart", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: itemIds }),
     });
-
-    navigate("/cart-navigation");
 
     if (!response.ok) throw new Error("Failed to send cart");
     const data = await response.json();
