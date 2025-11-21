@@ -29,30 +29,13 @@ const NavbarMobile = () => {
     setIsDropDownOpen(!isDropDownOpen);
   };
 
-  // Admin dropdown menus
-  const adminDropDownMenus = [
-    { label: 'Dashboard', path: '/dashboard/admin' },
-    { label: 'Manage Items', path: '/dashboard/manage-products' },
-    { label: 'All orders', path: '/dashboard/manage-orders' },
-    { label: 'Add New Post', path: '/dashboard/add-new-post' },
-  ];
-
-  // User dropdown menus
-  const userDropDownMenus = [
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Profile', path: '/profile' },
-    { label: 'Payments', path: '/payments' },
-    { label: 'Orders', path: '/orders' },
-  ];
-
-  const dropdownMenus = user?.role === 'admin' ? [...adminDropDownMenus] : [...userDropDownMenus];
-
   const handleLogout = async () => {
     try {
       await signOut(auth);
       dispatch(logout());
       navigate("/");
       setIsMenuOpen(false);
+      setIsDropDownOpen(false);
     } catch (error) {
       console.error("Erreur de déconnexion:", error);
     }
@@ -134,21 +117,8 @@ const NavbarMobile = () => {
 
         {/* User Dropdown Menu */}
         {isDropDownOpen && user && (
-          <div className="absolute right-4 top-16 bg-white border shadow-lg rounded-lg py-2 min-w-[200px] z-50">
+          <div className="absolute right-4 top-16 bg-white border shadow-lg rounded-lg py-2 min-w-[120px] z-50">
             <ul>
-              {dropdownMenus.map((menu, index) => (
-                <li key={index} className='px-4 py-2 hover:bg-gray-100'>
-                  <Link 
-                    to={menu.path} 
-                    onClick={() => {
-                      setIsDropDownOpen(false);
-                      setIsMenuOpen(false);
-                    }}
-                  >
-                    {menu.label}
-                  </Link>
-                </li>
-              ))}
               <li className='px-4 py-2 hover:bg-gray-100'>
                 <button onClick={handleLogout} className="w-full text-left">
                   Logout

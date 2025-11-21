@@ -30,28 +30,12 @@ const handDropDownToggle = () => {
   setIsDropDownOpen(!isDropDownOpen);
 }
 
-//admin dropdown menus
-const adminDropDownMenus = [
-  {label: 'Dashboard', path: '/dashboard/admin'},
-  {label: 'Manage Items', path: '/dashboard/manage-products'},
-  {label: 'All orders', path: '/dashboard/manage-orders'},
-  {label: 'Add New Post', path: '/dashboard/add-new-post'},
-]
-
-//user dropdown menus
-const userDropDownMenus = [
-  {label: 'Dashboard', path: '/dashboard'},
-  {label: 'Profile', path: '/profile'},
-  {label: 'Payments', path: '/payments'},
-  {label: 'Orders', path: '/orders'},
-]
-const dropdownMenus = user?.role === 'admin' ? [...adminDropDownMenus] : [...userDropDownMenus];
-
 const handleLogout = async () => {
   try {
     await signOut(auth);       // ✅ déconnexion Firebase
     dispatch(logout());        // ✅ réinitialise Redux
     navigate("/");             // ✅ redirige vers la home
+    setIsDropDownOpen(false);  // Fermer le dropdown
   } catch (error) {
     console.error("Erreur de déconnexion:", error);
   }
@@ -104,14 +88,7 @@ const handleLogout = async () => {
                   isDropDownOpen && (
                     <div className='absolute right-0 mt-3 p-4 w-48 bg-white border 
                     border-gray-200 rounded-lg shadow-lg z-50'>
-                      <ul className='font-medium space-y-4 p-2'>  { 
-                      dropdownMenus.map((menu, index) => (
-                        <li key={index}> 
-                        <Link 
-                        onClick={() => setIsDropDownOpen(false)}
-                        className='dropdown-items' to={menu.path}>{menu.label}</Link>
-                        </li>
-                      ))}
+                      <ul className='font-medium space-y-4 p-2'>
                       <li><Link onClick={handleLogout}
                       className='dropdown-items' >Logout</Link></li>
                   </ul>
