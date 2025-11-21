@@ -71,10 +71,10 @@ const SearchMobile = () => {
             </section>
 
             {/* Search Section */}
-            <section className='px-4 py-6'>
-                <div className='flex gap-3 mb-6'>
+            <section className='px-3 py-6'>
+                <div className='flex gap-2 mb-6'>
                     <input
-                        className='flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl text-base focus:border-primary focus:outline-none'
+                        className='flex-1 px-3 py-2.5 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none'
                         type='text'
                         placeholder='Search for products...'
                         value={searchQuery}
@@ -83,7 +83,7 @@ const SearchMobile = () => {
                     />
                     <button 
                         onClick={handleSearch}
-                        className='px-8 py-3 bg-primary text-white rounded-xl font-semibold text-base hover:bg-primary-dark transition-colors min-w-[100px]'
+                        className='px-5 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary-dark transition-colors'
                         disabled={loading}
                     >
                         {loading ? '...' : 'Search'}
