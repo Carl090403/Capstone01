@@ -1,26 +1,26 @@
-// api.js - Service API pour connecter le frontend à Firestore
-import { getBaseUrl } from '../utils/baseURL';
+// api.js - Service API pour connecter le frontend à votre backend + robot
+import { getBackendApiUrl, getRobotApiUrl } from "../utils/baseURL";
 
-const API_BASE_URL = `${getBaseUrl()}/api`;
+const API_BASE_URL = `${getBackendApiUrl()}/api`;
 
 // Configuration par défaut pour les requêtes
 const defaultOptions = {
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 };
 
 // Fonction utilitaire pour gérer les réponses
 const handleResponse = async (response) => {
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Network error' }));
+    const error = await response.json().catch(() => ({ message: "Network error" }));
     throw new Error(error.message || `HTTP error! status: ${response.status}`);
   }
   return response.json();
 };
 
 // ============================================================================
-// PRODUCTS API
+// PRODUCTS API  (FULL CRUD)
 // ============================================================================
 
 export const productsApi = {
@@ -28,13 +28,13 @@ export const productsApi = {
   getAll: async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/products`, {
-        method: 'GET',
+        method: "GET",
         ...defaultOptions,
       });
       const data = await handleResponse(response);
-      return data.data; // Retourne directement le tableau de produits
+      return data.data;
     } catch (error) {
-      console.error('Error fetching all products:', error);
+      console.error("Error fetching all products:", error);
       throw error;
     }
   },
@@ -43,7 +43,7 @@ export const productsApi = {
   getById: async (id) => {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${id}`, {
-        method: 'GET',
+        method: "GET",
         ...defaultOptions,
       });
       const data = await handleResponse(response);
@@ -58,7 +58,7 @@ export const productsApi = {
   getByCategory: async (category) => {
     try {
       const response = await fetch(`${API_BASE_URL}/products/category/${category}`, {
-        method: 'GET',
+        method: "GET",
         ...defaultOptions,
       });
       const data = await handleResponse(response);
@@ -72,10 +72,13 @@ export const productsApi = {
   // Rechercher des produits
   search: async (searchTerm) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/products/search/${encodeURIComponent(searchTerm)}`, {
-        method: 'GET',
-        ...defaultOptions,
-      });
+      const response = await fetch(
+        `${API_BASE_URL}/products/search/${encodeURIComponent(searchTerm)}`,
+        {
+          method: "GET",
+          ...defaultOptions,
+        }
+      );
       const data = await handleResponse(response);
       return data.data;
     } catch (error) {
@@ -88,14 +91,14 @@ export const productsApi = {
   create: async (productData) => {
     try {
       const response = await fetch(`${API_BASE_URL}/products`, {
-        method: 'POST',
+        method: "POST",
         ...defaultOptions,
         body: JSON.stringify(productData),
       });
       const data = await handleResponse(response);
       return data.data;
     } catch (error) {
-      console.error('Error creating product:', error);
+      console.error("Error creating product:", error);
       throw error;
     }
   },
@@ -104,7 +107,7 @@ export const productsApi = {
   update: async (id, productData) => {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${id}`, {
-        method: 'PUT',
+        method: "PUT",
         ...defaultOptions,
         body: JSON.stringify(productData),
       });
@@ -120,7 +123,7 @@ export const productsApi = {
   delete: async (id) => {
     try {
       const response = await fetch(`${API_BASE_URL}/products/${id}`, {
-        method: 'DELETE',
+        method: "DELETE",
         ...defaultOptions,
       });
       const data = await handleResponse(response);
@@ -133,64 +136,54 @@ export const productsApi = {
 };
 
 // ============================================================================
-// API DE SANTÉ ET STATUS
+// API DE SANTÉ ET STATUS BACKEND
 // ============================================================================
 
 export const healthApi = {
-  // Vérifier l'état du serveur
   check: async () => {
     try {
-      const response = await fetch(`${getBaseUrl()}/health`, {
-        method: 'GET',
+      const response = await fetch(`${getBackendApiUrl()}/health`, {
+        method: "GET",
         ...defaultOptions,
       });
       return handleResponse(response);
     } catch (error) {
-      console.error('Error checking server health:', error);
+      console.error("Error checking server health:", error);
       throw error;
     }
   },
 
-  // Obtenir le status détaillé
   getStatus: async () => {
     try {
-      const response = await fetch(`${getBaseUrl()}/status`, {
-        method: 'GET',
+      const response = await fetch(`${getBackendApiUrl()}/status`, {
+        method: "GET",
         ...defaultOptions,
       });
       return handleResponse(response);
     } catch (error) {
-      console.error('Error getting server status:', error);
+      console.error("Error getting server status:", error);
       throw error;
     }
   },
 };
 
 // ============================================================================
-// FONCTIONS UTILITAIRES
+// FONCTION PRINCIPALE
 // ============================================================================
-
-// Fonction principale pour récupérer les produits
 export const getProducts = async () => {
   return await productsApi.getAll();
 };
 
-// Export par défaut
-export default {
-  products: productsApi,
-  health: healthApi,
-  getProducts,
-};
-
 // ============================================================================
-// CART → ROBOT API
+// CART → ROBOT API  (RASPBERRY PI)
 // ============================================================================
 
 export const cartApi = {
-  // Send selected items to the robot Flask server
   sendToRobot: async (items) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/go-to-cart", { // Raspberry Pi and your laptop must be connected to the same Wi-Fi or LAN router
+      const ROBOT_URL = getRobotApiUrl(); // <-- correctly separated now
+
+      const response = await fetch(`${ROBOT_URL}/go-to-cart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
@@ -209,4 +202,14 @@ export const cartApi = {
       throw error;
     }
   },
+};
+
+// ============================================================================
+// EXPORT DEFAULT
+// ============================================================================
+export default {
+  products: productsApi,
+  health: healthApi,
+  getProducts,
+  robot: cartApi,
 };

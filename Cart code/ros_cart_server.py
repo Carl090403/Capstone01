@@ -102,7 +102,7 @@ def go_to_cart():
             time.sleep(1)
 
             # --- Mark arrived ---
-            _set_signal({
+            _set_signal({ 
                 "status": False,
                 "phase": "arrived",
                 "current_index": i,
