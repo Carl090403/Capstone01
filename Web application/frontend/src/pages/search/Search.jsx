@@ -22,7 +22,7 @@ const Search = () => {
                 setFiltredProducts(products); // Afficher tous les produits par défaut
             } catch (err) {
                 console.error('Error fetching products:', err);
-                setError('Erreur lors du chargement des produits');
+                setError('Error loading products');
             } finally {
                 setLoading(false);
             }
@@ -45,7 +45,7 @@ const Search = () => {
             setFiltredProducts(results);
         } catch (err) {
             console.error('Error searching products:', err);
-            setError('Erreur lors de la recherche. Veuillez réessayer.');
+            setError('Error during search. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -86,13 +86,13 @@ const Search = () => {
           />
           <button onClick={handleSearch}
            className='search-button w-full md:w-auto py-3 px-8 bg-primary text-white rounded'>
-           {loading ? 'Recherche...' : 'Search'}
+           {loading ? 'Searching...' : 'Search'}
           </button>
         </div>
         
         {loading && (
           <div className="text-center py-8">
-            <p>Chargement des produits...</p>
+            <p>Loading products...</p>
           </div>
         )}
         
@@ -106,8 +106,8 @@ const Search = () => {
           <>
             <div className="mb-4">
               <p className="text-gray-600">
-                {filtredProducts.length} produit(s) trouvé(s)
-                {searchQuery && ` pour "${searchQuery}"`}
+                {filtredProducts.length} product(s) found
+                {searchQuery && ` for "${searchQuery}"`}
               </p>
             </div>
             <ProductCards products={filtredProducts}/>

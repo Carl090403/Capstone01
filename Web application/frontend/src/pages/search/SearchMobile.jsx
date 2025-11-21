@@ -22,7 +22,7 @@ const SearchMobile = () => {
                 setFiltredProducts(products);
             } catch (err) {
                 console.error('Error fetching products:', err);
-                setError('Erreur lors du chargement des produits');
+                setError('Error loading products');
             } finally {
                 setLoading(false);
             }
@@ -43,7 +43,7 @@ const SearchMobile = () => {
             setFiltredProducts(results);
         } catch (err) {
             console.error('Error searching products:', err);
-            setError('Erreur lors de la recherche. Veuillez réessayer.');
+            setError('Error during search. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -71,10 +71,10 @@ const SearchMobile = () => {
             </section>
 
             {/* Search Section */}
-            <section className='px-4 py-4'>
-                <div className='flex gap-2 mb-4'>
+            <section className='px-4 py-6'>
+                <div className='flex gap-3 mb-6'>
                     <input
-                        className='flex-1 p-3 border border-gray-300 rounded-lg text-sm'
+                        className='flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl text-base focus:border-primary focus:outline-none'
                         type='text'
                         placeholder='Search for products...'
                         value={searchQuery}
@@ -83,7 +83,8 @@ const SearchMobile = () => {
                     />
                     <button 
                         onClick={handleSearch}
-                        className='px-6 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark'
+                        className='px-8 py-3 bg-primary text-white rounded-xl font-semibold text-base hover:bg-primary-dark transition-colors min-w-[100px]'
+                        disabled={loading}
                     >
                         {loading ? '...' : 'Search'}
                     </button>
@@ -91,7 +92,7 @@ const SearchMobile = () => {
                 
                 {loading && (
                     <div className="text-center py-8">
-                        <p className="text-sm text-gray-600">Chargement...</p>
+                        <p className="text-sm text-gray-600">Loading...</p>
                     </div>
                 )}
                 
@@ -105,8 +106,8 @@ const SearchMobile = () => {
                     <>
                         <div className="mb-2">
                             <p className="text-sm text-gray-600">
-                                {filtredProducts.length} produit(s)
-                                {searchQuery && ` pour "${searchQuery}"`}
+                                {filtredProducts.length} product(s)
+                                {searchQuery && ` for "${searchQuery}"`}
                             </p>
                         </div>
                         <ProductCardsMobile products={filtredProducts}/>

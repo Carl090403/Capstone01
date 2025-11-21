@@ -61,26 +61,26 @@ const NavbarMobile = () => {
   return (
     <>
       <header className='fixed inset-x-0 top-0 z-50 bg-white shadow'>
-        <nav className="mx-auto px-4 py-3 flex items-center justify-between">
+        <nav className="mx-auto px-4 py-4 flex items-center justify-between">
           {/* Logo */}
-          <div className='nav__logo'>
-            <Link to="/" className="text-2xl font-bold text-gray-900">
+          <div className='nav__logo flex-shrink-0'>
+            <Link to="/" className="text-xl font-bold text-gray-900">
               ChaseCart<span className="text-primary">.</span>
             </Link>
           </div>
 
           {/* Icons - Right side */}
-          <div className='flex items-center gap-4'>
+          <div className='flex items-center gap-3'>
             {/* Search Icon */}
-            <Link to="/shop" className="text-xl hover:text-primary">
+            <Link to="/shop" className="text-2xl hover:text-primary p-2">
               <i className="ri-search-line"></i>
             </Link>
 
             {/* Cart Icon */}
-            <button onClick={handleCartToggle} className='relative text-xl hover:text-primary'>
+            <button onClick={handleCartToggle} className='relative text-2xl hover:text-primary p-2'>
               <i className="ri-shopping-cart-2-line"></i>
               {products.length > 0 && (
-                <sup className='absolute -top-2 -right-2 text-xs px-1.5 py-0.5 text-white rounded-full bg-primary'>
+                <sup className='absolute top-0 right-0 text-xs px-1.5 py-0.5 text-white rounded-full bg-primary min-w-[20px] text-center'>
                   {products.length}
                 </sup>
               )}
@@ -88,15 +88,15 @@ const NavbarMobile = () => {
 
             {/* User Avatar or Login */}
             {user ? (
-              <button onClick={handleDropDownToggle} className="relative">
+              <button onClick={handleDropDownToggle} className="relative p-2">
                 <img 
                   src={user?.profileImage || avatarImg} 
                   alt="User" 
-                  className='w-8 h-8 rounded-full object-cover cursor-pointer'
+                  className='w-6 h-6 rounded-full object-cover cursor-pointer'
                 />
               </button>
             ) : (
-              <Link to="/login" className="text-xl hover:text-primary">
+              <Link to="/login" className="text-2xl hover:text-primary p-2">
                 <i className="ri-user-line"></i>
               </Link>
             )}
@@ -104,7 +104,7 @@ const NavbarMobile = () => {
             {/* Burger Menu Icon */}
             <button 
               onClick={handleMenuToggle} 
-              className='text-2xl hover:text-primary'
+              className='text-3xl hover:text-primary p-2'
               aria-label="Toggle menu"
             >
               <i className={isMenuOpen ? "ri-close-line" : "ri-menu-line"}></i>

@@ -148,22 +148,22 @@ const ScannerInput = ({
         {isProcessing ? (
           <div className="text-blue-600 flex items-center space-x-2">
             <span className="animate-spin">🔄</span>
-            <span>Traitement du scan...</span>
+            <span>Processing scan...</span>
           </div>
         ) : isActive ? (
           <div className="text-green-600 flex items-center space-x-2">
-            <span>Scanner prêt</span>
+            <span>Scanner ready</span>
           </div>
         ) : (
           <div className="text-gray-500 flex items-center space-x-2">
-            <span>Scanner en pause</span>
+            <span>Scanner paused</span>
           </div>
         )}
       </div>
 
       {/* Instructions discrètes */}
       <div className="mt-2 text-xs text-gray-400">
-        Veuillez scanner les codes barre de vos produits pour les confirmer.
+        Please scan the barcodes of your products to confirm them.
       </div>
     </div>
   );
