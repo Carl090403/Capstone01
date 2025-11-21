@@ -1,8 +1,10 @@
 import {createBrowserRouter, Routes, Route} from "react-router-dom"
 import App from "../App";
 import Home from "../pages/home/Home";
+import HomeMobile from "../pages/home/HomeMobile";
 import CategoryPage from "../pages/category/CategoryPage";
 import Search from "../pages/search/Search";
+import SearchMobile from "../pages/search/SearchMobile";
 import SingleProduct from "../pages/shop/SingleProduct";
 import Contact from "../pages/contact/Contact";
 import Login from "../components/Login"; 
@@ -11,10 +13,17 @@ import Checkout from '../pages/shop/Checkout';
 import OrderSuccess from '../pages/shop/OrderSuccess';
 import CartNavigationPage from "../pages/cartNavigationProcessing/CartNavigationPage";
 import WhyChaseCart from "../pages/why_chasecart/WhyChaseCart"; 
+import useDeviceDetection from "../hooks/useDeviceDetection";
 //import Dashboard from "../pages/Dashboard";
 //import Profile from "../pages/Profile";
 //import Payments from "../pages/Payments";
 //import Orders from "../pages/Orders";
+
+// Composant wrapper pour router selon le device
+const DeviceRouter = ({ mobileComponent: MobileComponent, desktopComponent: DesktopComponent }) => {
+  const { isMobile } = useDeviceDetection();
+  return isMobile ? <MobileComponent /> : <DesktopComponent />;
+};
 
 const router =createBrowserRouter([
 
@@ -24,7 +33,7 @@ const router =createBrowserRouter([
         children: [
             {
                 path: "/",
-                element: <Home/>
+                element: <DeviceRouter mobileComponent={HomeMobile} desktopComponent={Home} />
             },
             {
                  path: "/categories/:categoryName",
@@ -32,7 +41,7 @@ const router =createBrowserRouter([
             },
             {
                 path: "/shop",
-                element: <Search/>
+                element: <DeviceRouter mobileComponent={SearchMobile} desktopComponent={Search} />
             },
             {
                 path: "/shop/:id",
