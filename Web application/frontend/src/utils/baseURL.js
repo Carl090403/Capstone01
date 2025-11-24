@@ -4,7 +4,7 @@ export const getBackendApiUrl = () => {
   const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 
   if (isDev && isLocalhost) {
-    return "http://localhost:5000"; // your backend dev server
+    return "http://localhost:8001"; // your backend dev server
   }
 
   // Production → Render backend
