@@ -4,16 +4,29 @@ const path = require('path');
 require('dotenv').config(); // charge les variables depuis .env
 
 try {
-  // Use the service account file directly for more reliable authentication
-  const serviceAccount = require('./serviceAccountKey.json');
+  let credential;
+
+  // Try to use environment variable first (for Render deployment)
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    console.log('Using Firebase credentials from environment variable');
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    credential = admin.credential.cert(serviceAccount);
+  } 
+  // Fallback to service account file (for local development)
+  else {
+    console.log('Using Firebase credentials from serviceAccountKey.json file');
+    const serviceAccount = require('./serviceAccountKey.json');
+    credential = admin.credential.cert(serviceAccount);
+  }
   
   admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+    credential: credential
   });
   
   console.log('Firebase Admin initialized successfully');
 } catch (error) {
   console.error('Error initializing Firebase Admin:', error.message);
+  console.error('Make sure FIREBASE_SERVICE_ACCOUNT environment variable is set on Render');
   process.exit(1);
 }
 
