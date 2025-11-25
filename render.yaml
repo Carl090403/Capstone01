@@ -11,6 +11,8 @@ services:
         value: production
       - key: FIREBASE_PROJECT_ID
         value: chasecart-2329d
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
 
 # Frontend service avec Docker
   - type: web
