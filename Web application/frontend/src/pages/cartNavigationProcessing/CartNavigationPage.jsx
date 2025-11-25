@@ -97,14 +97,9 @@ useEffect(() => {
         {/* CHECKOUT */}
         <button
           onClick={handleCheckout}
-          disabled={doneDisabled}
-          className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
-            doneDisabled
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-pink-500 text-white hover:bg-green-600"
-          }`}
+          className={`px-8 py-3 rounded-lg font-medium transition duration-300 bg-pink-500 text-white hover:bg-green-600`}
         >   
-          I’m done → Checkout
+          I'm done → Checkout
         </button>
       </div>
 
