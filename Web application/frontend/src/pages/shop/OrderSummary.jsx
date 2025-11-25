@@ -3,28 +3,83 @@ import { useSelector, useDispatch } from 'react-redux'
 import { clearCart } from '../../redux/features/cart/cartSlice'
 import { useNavigate } from 'react-router-dom'
 
+
+
 const OrderSummary = ({ onClose }) => {
-  const { tax, taxRate, totalPrice, grandTotal, selectedItems } = useSelector((s) => s.cart)
+  const { tax, taxRate, totalPrice, grandTotal, products } = useSelector((s) => s.cart);
+
+
+// Ensure selectedItems is always an array
+  // Ensure products is always an array
+  const cartItems = Array.isArray(products) ? products : [];
+
+  const totalQuantity = cartItems.reduce(
+    (acc, item) => acc + (item.quantity || 0),
+    0
+  );
+
+
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const itemsCount =
-    Array.isArray(selectedItems) ? selectedItems.length :
-    typeof selectedItems === 'number' ? selectedItems : 0
 
-    const handleSendToCart = () => {
-    onClose?.();           
-    window.scrollTo({ top: 0, behavior: "smooth" }); // 🔥 force le scroll en haut
-    navigate('/cart-navigation');  
-    };
+  const handleSendToCart = async () => {
+  try {
+    console.log("cartItems =", cartItems);
+    onClose?.();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const itemIds = cartItems.map((item) => String(item.id));
+
+    navigate("/cart-navigation");
+
+    const response = await fetch("http://172.20.10.12:8001/go-to-cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: itemIds }),
+    });
+
+    if (!response.ok) throw new Error("Failed to send cart");
+    const data = await response.json();
+    console.log("Cart sent successfully:", data);
+
+    
+  } catch (error) {
+    console.error("Failed to send cart to robot:", error);
+    alert("Error sending cart to robot. Please try again.");
+  }
+};
 
 
+
+    /* const handleSendToCart = async () => {
+    try {
+      onClose?.()
+      window.scrollTo({ top: 0, behavior: "smooth" })
+
+      // Convert your selected items to a list of Firestore doc IDs
+      const itemIds = selectedItems.map((item) => String(item.id)) // e.g., ["1", "4", "7"]
+
+      // Call Raspberry Pi Flask server
+      await cartApi.sendToRobot(itemIds)
+
+      // Optionally clear cart if desired after sending
+      // dispatch(clearCart())
+
+      // Go to navigation progress page
+      navigate('/cart-navigation')
+    } catch (error) {
+      console.error('Failed to send cart to robot:', error)
+      alert('Error sending cart to robot. Please try again.')
+    }
+  }
+ */
   return (
     <div className='bg-primary-light mt-5 rounded text-base shadow-lg p-6'>
       <h2 className='text-xl text-text-dark font-semibold mb-4'>Order Summary</h2>
 
       <p className='text-text-dark'>
-        Selected Items: <span className='font-medium'>{itemsCount}</span>
+        Selected Items: <span className='font-medium'>{totalQuantity}</span>
       </p>
       <p>
         Total Price: <span className='font-medium'>${Number(totalPrice || 0).toFixed(2)}</span>
@@ -47,7 +102,7 @@ const OrderSummary = ({ onClose }) => {
 
         <button
           className='bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 transition duration-300'
-          disabled={itemsCount === 0}
+          disabled={totalQuantity === 0}
           onClick={handleSendToCart}
         >
           Send to cart

@@ -1,28 +1,74 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { onSnapshot, doc, setDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
-import cartImg from "../../assets/cart.png"; 
-import Type from '../../components/Type';
+import cartImg from "../../assets/cart.png";
+import Type from "../../components/Type";
+import { db } from "../../firebase";
 
 const CartNavigationPage = () => {
   const navigate = useNavigate();
 
-  const handleCheckout = () => {
+  const [isMoving, setIsMoving] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [currentProduct, setCurrentProduct] = useState("");
+  const [progress, setProgress] = useState({ current: 0, total: 0 });
+
+  const isArrived = !isMoving && !isCompleted && progress.total > 0;  // phase "arrived" or "idle" with data
+  const onLastItem = progress.total > 0 && progress.current === progress.total;
+
+  const nextDisabled = !isArrived || onLastItem;
+  const doneDisabled = !isArrived || !onLastItem;
+
+useEffect(() => {
+  const doneRef = doc(db, "signals", "done");
+  const unsub = onSnapshot(doneRef, (snap) => {
+    const data = snap.data() || {};
+    setProgress({
+      current: Number(data.current_index || 0),
+      total: Number(data.total_items || 0),
+    });
+    setCurrentProduct(data.current_product || "");
+    setIsMoving(data.phase === "moving");
+    setIsCompleted(data.status === "finished");
+  });
+  return () => unsub();
+}, []);
+
+
+  const handleNextItem = async () => {
+  await setDoc(doc(db, "signals", "done"), { status: true });
+  };
+  const handleCheckout = async () => {
+    await setDoc(doc(db, "signals", "done"), { status: "finished" });
     navigate("/checkout");
   };
 
   return (
     <section className="section__container bg-primary-light h-screen flex flex-col items-center justify-between text-center p-8 overflow-hidden">
-      {/* Text at top */}
+      {/* Header */}
       <div>
         <h2 className="section__header capitalize text-3xl font-bold mb-4">
-          Your cart is on the move 🛒
+          Your Cart Is On The Move 🛒
         </h2>
-        <p className="section__subheader text-lg text-gray-700 max-w-2xl mx-auto">
-          <Type texts={["ChaseCart is collecting your items...", "Press the button when you're ready to checkout!"]} />
-        </p>
+        <div className="section__subheader text-lg text-gray-700 max-w-2xl mx-auto">
+          <Type
+            texts={[
+              "ChaseCart is collecting your items...",
+              "Press the button when you're ready to checkout!",
+            ]}
+          />
+        </div>
       </div>
 
-      {/* Animated cart image in center */}
+      {/* Progress indicator */}
+      {progress.total > 0 && (
+        <p className="text-gray-600 mt-2">
+           Progress: {progress.current}/{progress.total}
+          {currentProduct && ` — Now heading to: ${currentProduct}`}
+        </p>
+      )}
+
+      {/* Animated cart */}
       <div className="flex-1 flex items-center justify-center relative w-full">
         <img
           src={cartImg}
@@ -31,17 +77,36 @@ const CartNavigationPage = () => {
         />
       </div>
 
-      {/* Button at bottom */}
-      <div className="mb-10">
+      {/* Buttons */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-10">
+        {/* NEXT ITEM */}
+        <button
+          onClick={handleNextItem}
+          disabled={nextDisabled}
+          className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
+            nextDisabled
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
+        >
+          {isMoving ? "Moving..." : "Next Item"}
+        </button>
+
+        {/* CHECKOUT */}
         <button
           onClick={handleCheckout}
-          className="bg-pink-500 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-600 transition duration-300"
-        >
-          I'm done → Checkout
+          disabled={doneDisabled}
+          className={`px-8 py-3 rounded-lg font-medium transition duration-300 ${
+            doneDisabled
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-pink-500 text-white hover:bg-green-600"
+          }`}
+        >   
+          I’m done → Checkout
         </button>
       </div>
 
-      {/* Keyframes for cart animation */}
+      {/* Animation */}
       <style>
         {`
           @keyframes moveCart {

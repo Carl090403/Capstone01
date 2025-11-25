@@ -19,9 +19,8 @@ function App() {
         <Outlet />
       </main>
       <Footer />
-
+      <Toaster /> {/* ✅ Notifications accessibles partout */}
     </>
-  )
+  );
 }
-
 export default App
