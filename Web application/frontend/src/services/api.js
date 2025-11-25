@@ -57,14 +57,18 @@ export const productsApi = {
   // Récupérer les produits par catégorie
   getByCategory: async (category) => {
     try {
+      console.log(`[API] Fetching products for category: ${category}`);
+      console.log(`[API] URL: ${API_BASE_URL}/products/category/${category}`);
       const response = await fetch(`${API_BASE_URL}/products/category/${category}`, {
         method: "GET",
         ...defaultOptions,
       });
+      console.log(`[API] Response status: ${response.status}`);
       const data = await handleResponse(response);
+      console.log(`[API] Received data:`, data);
       return data.data;
     } catch (error) {
-      console.error(`Error fetching products for category ${category}:`, error);
+      console.error(`[API] Error fetching products for category ${category}:`, error);
       throw error;
     }
   },
