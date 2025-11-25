@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
+<<<<<<< HEAD
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
@@ -12,3 +13,13 @@ const ScrollToTop = () => {
 };
 
 export default ScrollToTop;
+=======
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+export default ScrollToTop; 
+>>>>>>> a05f0ba (Ajout des dernières modifications (Dashboard, Navbar, Auth, etc.))
