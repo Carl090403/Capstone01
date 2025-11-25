@@ -18,12 +18,15 @@ const CategoryPage = () => {
           setLoading(true);
           setError(null);
           
+          console.log(`Fetching products for category: ${categoryName}`);
           // Utiliser l'API Firestore pour récupérer les produits par catégorie
           const products = await productsApi.getByCategory(categoryName.toLowerCase());
+          console.log(`Fetched ${products?.length || 0} products`);
           setFilteredProducts(products);
         } catch (err) {
           console.error('Error fetching products by category:', err);
-          setError('Erreur lors du chargement des produits. Veuillez réessayer.');
+          console.error('Error details:', err.message);
+          setError(`Erreur lors du chargement des produits: ${err.message || 'Vérifiez que le backend est accessible'}`);
         } finally {
           setLoading(false);
         }

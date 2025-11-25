@@ -13,8 +13,8 @@ COPY backend/package*.json ./
 # Supprimer le package-lock.json pour éviter les conflits
 RUN rm -f package-lock.json
 
-# Installer les dépendances
-RUN npm install --omit=dev --legacy-peer-deps --no-optional
+# Installer les dépendances (sans --omit=dev pour inclure toutes les dépendances Firebase)
+RUN npm install --legacy-peer-deps
 
 # Copier le code source
 COPY backend .

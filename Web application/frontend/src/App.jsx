@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import NavbarMobile from './components/mobile/NavbarMobile'
 import Footer from './components/Footer'
 import ScrollToTop from "./components/ScrollToTop"
+import { Toaster } from './components/ui/toaster'
 import useDeviceDetection from './hooks/useDeviceDetection'
 
 

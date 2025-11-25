@@ -33,6 +33,8 @@ const OrderSummary = ({ onClose }) => {
 
     navigate("/cart-navigation");
 
+    // COMMENTED FOR DEMO - Robot API call temporarily disabled for screenshots
+    /*
     const response = await fetch("http://172.20.10.12:8001/go-to-cart", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -42,6 +44,7 @@ const OrderSummary = ({ onClose }) => {
     if (!response.ok) throw new Error("Failed to send cart");
     const data = await response.json();
     console.log("Cart sent successfully:", data);
+    */
 
     
   } catch (error) {
