@@ -45,6 +45,50 @@ try {
   console.log('❌ Erreur chargement routes:', error.message);
 }
 
+// ROBOT PROXY — Render → Raspberry Pi 
+/*
+const fetch = require("node-fetch");
+
+const PI_URL = process.env.PI_URL || "http://172.20.10.12:8001";
+
+console.log("Robot proxy loaded. Target:", PI_URL);
+
+app.post("/robot/go-to-cart", async (req, res) => {
+  try {
+    console.log("Forwarding cart to Raspberry Pi:", req.body);
+
+    const response = await fetch(`${PI_URL}/go-to-cart`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req.body),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      console.log("Pi responded with error:", errorMessage);
+
+      return res.status(500).json({
+        error: "Pi backend returned an error",
+        details: errorMessage,
+      });
+    }
+
+    const data = await response.json();
+    console.log("Pi Response:", data);
+    
+    return res.json(data);
+
+  } catch (err) {
+    console.log("Error contacting Raspberry Pi:", err.message);
+
+    return res.status(500).json({
+      error: "Could not reach Raspberry Pi",
+      details: err.message,
+    });
+  }
+}); */
+
+
 // Endpoints de base
 app.get('/health', (req, res) => {
   console.log('🏥 Health check appelé');
@@ -86,6 +130,7 @@ const server = app.listen(PORT, (err) => {
   console.log(`🚀 Serveur Express complet démarré sur http://localhost:${PORT}`);
   console.log(`📍 Health: http://localhost:${PORT}/health`);
   console.log(`📍 Status: http://localhost:${PORT}/status`);
+  //console.log(`📍 Robot Proxy: http://localhost:${PORT}/robot/go-to-cart`);
   if (db) {
     console.log(`📍 Products API: http://localhost:${PORT}/api/products`);
   }

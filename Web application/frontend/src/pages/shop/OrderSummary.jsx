@@ -2,6 +2,7 @@ import React from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearCart } from '../../redux/features/cart/cartSlice'
 import { useNavigate } from 'react-router-dom'
+import { getBackendApiUrl } from "../../utils/baseURL";  
 
 
 
@@ -35,7 +36,9 @@ const OrderSummary = ({ onClose }) => {
 
     // COMMENTED FOR DEMO - Robot API call temporarily disabled for screenshots
     /*
-    const response = await fetch("http://172.20.10.12:8001/go-to-cart", {
+    const BACKEND_URL = getBackendApiUrl();
+
+    const response = await fetch(`${BACKEND_URL}/robot/go-to-cart`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items: itemIds }),
@@ -54,29 +57,6 @@ const OrderSummary = ({ onClose }) => {
 };
 
 
-
-    /* const handleSendToCart = async () => {
-    try {
-      onClose?.()
-      window.scrollTo({ top: 0, behavior: "smooth" })
-
-      // Convert your selected items to a list of Firestore doc IDs
-      const itemIds = selectedItems.map((item) => String(item.id)) // e.g., ["1", "4", "7"]
-
-      // Call Raspberry Pi Flask server
-      await cartApi.sendToRobot(itemIds)
-
-      // Optionally clear cart if desired after sending
-      // dispatch(clearCart())
-
-      // Go to navigation progress page
-      navigate('/cart-navigation')
-    } catch (error) {
-      console.error('Failed to send cart to robot:', error)
-      alert('Error sending cart to robot. Please try again.')
-    }
-  }
- */
   return (
     <div className='bg-primary-light mt-5 rounded text-base shadow-lg p-6'>
       <h2 className='text-xl text-text-dark font-semibold mb-4'>Order Summary</h2>

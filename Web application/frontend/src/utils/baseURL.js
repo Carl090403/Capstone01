@@ -12,8 +12,9 @@ export const getBackendApiUrl = () => {
          "https://chasecart-backend.onrender.com";
 };
 
-
+/*
 // ROBOT API (Raspberry Pi)
+// Only used in development for direct testing
 export const getRobotApiUrl = () => {
   const isDev = import.meta.env.DEV;
   const isLocalhost =
@@ -21,11 +22,10 @@ export const getRobotApiUrl = () => {
     window.location.hostname === "127.0.0.1";
 
   if (isDev && isLocalhost) {
-    // When developing locally:
-    // Set your Pi IP here manually.
+    // When developing locally
     return "http://172.20.10.12:8001"; 
   }
-
-  // Production — if you expose the Pi on your network
+    // In production, use the environment variable
   return import.meta.env.VITE_ROBOT_API_URL || "http://172.20.10.12:8001";
 };
+*/

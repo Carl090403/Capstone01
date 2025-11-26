@@ -179,15 +179,15 @@ export const getProducts = async () => {
 };
 
 // ============================================================================
-// CART → ROBOT API  (RASPBERRY PI)
+// CART → ROBOT 
 // ============================================================================
 
 export const cartApi = {
   sendToRobot: async (items) => {
     try {
-      const ROBOT_URL = getRobotApiUrl(); // <-- correctly separated now
+      const BACKEND_URL = getBackendApiUrl(); 
 
-      const response = await fetch(`${ROBOT_URL}/go-to-cart`, {
+      const response = await fetch(`${BACKEND_URL}/robot/go-to-cart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items }),
