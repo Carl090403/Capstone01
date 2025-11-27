@@ -35,6 +35,7 @@ const OrderSummary = ({ onClose }) => {
     navigate("/cart-navigation");
 
     // COMMENTED FOR DEMO - Robot API call temporarily disabled for screenshots
+    // UNCOMMENT the Robot API call below to enable it
     /*
     const BACKEND_URL = getBackendApiUrl();
 

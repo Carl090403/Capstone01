@@ -15,6 +15,7 @@ export const getBackendApiUrl = () => {
 /*
 // ROBOT API (Raspberry Pi)
 // Only used in development for direct testing
+//Keep this commented out.
 export const getRobotApiUrl = () => {
   const isDev = import.meta.env.DEV;
   const isLocalhost =

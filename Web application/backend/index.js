@@ -46,6 +46,7 @@ try {
 }
 
 // ROBOT PROXY — Render → Raspberry Pi 
+// Uncomment to enable proxying requests to the robot API
 /*
 const fetch = require("node-fetch");
 
@@ -75,7 +76,7 @@ app.post("/robot/go-to-cart", async (req, res) => {
 
     const data = await response.json();
     console.log("Pi Response:", data);
-    
+
     return res.json(data);
 
   } catch (err) {
