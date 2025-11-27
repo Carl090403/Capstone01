@@ -36,7 +36,6 @@ const OrderSummary = ({ onClose }) => {
 
     // COMMENTED FOR DEMO - Robot API call temporarily disabled for screenshots
     // UNCOMMENT the Robot API call below to enable it
-    /*
     const BACKEND_URL = getBackendApiUrl();
 
     const response = await fetch(`${BACKEND_URL}/robot/go-to-cart`, {
@@ -48,7 +47,6 @@ const OrderSummary = ({ onClose }) => {
     if (!response.ok) throw new Error("Failed to send cart");
     const data = await response.json();
     console.log("Cart sent successfully:", data);
-    */
 
     
   } catch (error) {

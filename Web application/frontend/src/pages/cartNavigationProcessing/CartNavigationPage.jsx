@@ -37,11 +37,11 @@ useEffect(() => {
 
   const handleNextItem = async () => {
   // COMMENTED FOR DEMO - Firestore signal temporarily disabled
-  // await setDoc(doc(db, "signals", "done"), { status: true });
+  await setDoc(doc(db, "signals", "done"), { status: true });
   };
   const handleCheckout = async () => {
     // COMMENTED FOR DEMO - Firestore signal temporarily disabled
-    // await setDoc(doc(db, "signals", "done"), { status: "finished" });
+    await setDoc(doc(db, "signals", "done"), { status: "finished" });
     navigate("/checkout");
   };
 

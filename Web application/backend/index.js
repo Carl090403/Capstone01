@@ -131,7 +131,7 @@ const server = app.listen(PORT, (err) => {
   console.log(`🚀 Serveur Express complet démarré sur http://localhost:${PORT}`);
   console.log(`📍 Health: http://localhost:${PORT}/health`);
   console.log(`📍 Status: http://localhost:${PORT}/status`);
-  //console.log(`📍 Robot Proxy: http://localhost:${PORT}/robot/go-to-cart`);
+  console.log(`📍 Robot Proxy: http://localhost:${PORT}/robot/go-to-cart`);
   if (db) {
     console.log(`📍 Products API: http://localhost:${PORT}/api/products`);
   }
