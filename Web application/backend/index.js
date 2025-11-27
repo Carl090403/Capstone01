@@ -47,7 +47,7 @@ try {
 
 // ROBOT PROXY — Render → Raspberry Pi 
 // Uncomment to enable proxying requests to the robot API
-/*
+
 const fetch = require("node-fetch");
 
 const PI_URL = process.env.PI_URL || "http://172.20.10.12:8001";
@@ -87,7 +87,7 @@ app.post("/robot/go-to-cart", async (req, res) => {
       details: err.message,
     });
   }
-}); */
+}); 
 
 
 // Endpoints de base
