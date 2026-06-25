@@ -1,4 +1,4 @@
-# ChaseCart — Autonomous Shopping Cart
+# ChaseCart — Autonomous Shopping Cart-Collaborative project
 
 **Raspberry Pi 4B • ROS • LiDAR • Firestore • React Web App • ESP32 Motor Control**
 
